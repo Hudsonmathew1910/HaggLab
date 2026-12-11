@@ -1,102 +1,56 @@
-# HaggLab Website
+# HaggLab
 
-The website of HaggLab, a software and AI studio. It presents 5 services and 10 projects, and every project has a
-Try it page where visitors use the working tool on sample data.
+**HaggLab** is a software and AI studio that builds working tools for small businesses and startups.
 
-Stack: Python 3.12+, Django 6.1, PostgreSQL (Neon), plain HTML/CSS/JS, Gunicorn + WhiteNoise.
-AI: Google Gemini and Heros (fallback chain), Pinecone for document search (RAG).
+We focus on fixing one business problem at a time. Visitors can try working tools on sample data before hiring, and every project is delivered with clean code and plain-language documentation.
 
----
+## What We Build
 
-## 1. Run it locally
+### AI Chatbots, RAG Assistants and LLM Apps
 
-```powershell
-# 1. Activate the virtual environment (it lives one folder up)
-..\venv\Scripts\activate
+Assistants that answer questions from your own documents, spreadsheets and FAQs, show their sources and say “I don't know” when the answer is not available.
 
-# 2. Install packages (requirements-dev.txt adds local-only tools)
-pip install -r requirements-dev.txt
+### SaaS MVPs and Full-Stack AI Web Apps
 
-# 3. Copy .env.example to .env and fill in the values you have.
-#    Leave NEON_DB_HOST empty to use the local db.sqlite3 instead of Neon.
+First working versions of web apps and portals with user accounts, roles, databases, REST APIs and weekly demos.
 
-# 4. Create the tables and the starting content (services, projects, FAQs, Fiverr gigs)
-python manage.py migrate
-python manage.py seed_content
+### NLP and Machine Learning Models
 
-# 5. Start the site
-python manage.py runserver
-```
+Text classification and demand forecasting, built from a simple baseline up with model error reported clearly.
 
-Open `http://127.0.0.1:8000/`. The admin is at `/manage-studio/` (or your `ADMIN_URL_PATH`).
+### Custom Python Programs and Workflow Automation
 
-Local runs use `config.settings.dev`: every project is shown, rate limits and the daily AI limit are off, and
-each AI call is printed step by step in the terminal (`AI_TRACE`).
+Scripts and Windows desktop tools that automate repeated spreadsheet, file and reporting tasks, with logs and undoable file moves.
 
----
+### AI Integration, Orchestration and Production Support
 
-## 2. How it is organised
+Adding AI to existing applications with multi-model fallback, rate limits, automated tests and production debugging.
 
-| Folder | What is in it |
-|---|---|
-| `apps/core` | Page views, the 404/500 pages, Fiverr switch (`fiverr.py`) |
-| `apps/content` | Services, projects, FAQs, settings and Fiverr gigs (models + admin), `seed_content` command |
-| `apps/tryit` | The Try it tools: `specs.py` (inputs), `engines.py` (calculations), `hero_client.py` (AI chain), `prompts.py` + `system_prompts.py`, `rag.py` (Pinecone), `usage.py` (daily AI limit), `analysis/` (pandas sandbox, reports, forecasts) |
-| `apps/leads` | Start a project form, inquiry emails (`notify.py`), Fiverr visitor detection |
-| `apps/analytics`, `apps/security` | First-party page analytics, security headers |
-| `templates/`, `static/` | HTML templates, CSS (`tokens.css`, `site.css`) and JS |
-| `datasets/` | Fictional sample data used by the Try it pages |
+## Our Product
 
-**AI chain** (`apps/tryit/hero_client.py`): Gemini key 1 → Hero 1 → Gemini 2 → Hero 2 → Hero 3. A key that is
-over its limit or slow rests for 2 minutes at the end of the chain.
+**[Heros](https://hero-s-ai.alwaysdata.net/)** is our AI assistant platform for chat, coding help and data analysis, built with Django, PostgreSQL and Pinecone.
 
-**Calculation tools** (InsightDesk, ReportBot, ForecastBoard, BookIt) calculate in Python; the AI only writes code
-(InsightDesk, run in a sandbox) or explains the numbers.
+- **Baymax:** Multi-model AI chat with fallback across Gemini, OpenRouter and Groq.
+- **Halo:** Task orchestrator for multi-step and parallel work, with provider switching when one fails.
+- **Infinsight:** AI data analyst for uploaded CSV, Excel and PDF files using RAG and live pandas analysis.
+- **Zeno:** Chrome, Edge and Brave browser extension that brings the assistant to any web page.
+- **Zuno:** Music and media assistant.
 
-**Document search:** after changing a dataset, re-upload it with `python manage.py rag_ingest [project]`.
+## Core Stack
 
----
+- **Web and Backend:** Python, Django, FastAPI, PostgreSQL (Neon), REST APIs, HTML, CSS and JavaScript
+- **AI and Document Search:** Google Gemini, OpenRouter, Groq, LangChain, Pinecone and pgvector
+- **Data and ML:** pandas, NumPy, scikit-learn, XGBoost, CatBoost and Matplotlib
+- **Other Targets:** Chrome, Edge and Brave browser extensions, plus Windows desktop Python tools
 
-## 3. Checks before a commit or deploy
+## How We Work
 
-```powershell
-python manage.py test apps                 # all tests
-python scripts/check_design_rules.py       # design rules
-pip-audit                                  # known package vulnerabilities
-python manage.py send_test_email           # inquiry email reaches OWNER_EMAIL
-```
+- **One problem at a time:** Agree on a clear, one-page scope before work starts.
+- **Try before you hire:** Interactive tools run on sample data so you can test the workflow first.
+- **Weekly demos:** See working progress every week during a build.
+- **Security by default:** API keys stay on the server, never in the browser, and public demos are rate-limited.
+- **Clean handover:** Receive the finished code and plain-language documentation.
 
-Production settings check (needs the production values in the environment):
+## Scope
 
-```powershell
-python manage.py check --deploy --settings=config.settings.prod
-```
-
----
-
-## 4. Deploying
-
-- Set `DJANGO_SETTINGS_MODULE=config.settings.prod` on the server (`config/wsgi.py` now defaults to prod, so a missing setting fails safe).
-- Production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS`, the Neon values, Turnstile keys,
-  `OWNER_EMAIL` and the `EMAIL_*` SMTP values.
-- After each upload: `pip install -r requirements.txt`, `python manage.py migrate`,
-  `python manage.py collectstatic --noinput`.
-- Start command (see `Procfile`): `gunicorn config.wsgi:application --timeout 120 --workers 1 --threads 4`.
-  The long timeout is needed because Heros can take 25–40 seconds.
-- Size: the installed packages need about 160 MB of disk. Memory is about 100 MB for the site plus about 70 MB
-  while InsightDesk runs a calculation, so one worker with threads fits in 256 MB; a second worker does not.
-- Step-by-step for AlwaysData: `docs/DEPLOY_ALWAYSDATA.md`.
-
----
-
-## 5. Environment variables
-
-All secrets come from environment variables. `.env.example` lists every name the code reads. Never commit real
-values or the `.env` file.
-
----
-
-## 6. Older standalone demos
-
-`demos/` holds three early standalone versions (DocuMind, InsightDesk, ShopAssist) with their own `manage.py`
-and `run_eval` commands. The website does not use them; the Try it pages in `apps/tryit` replaced them.
+HaggLab does not build mobile apps, phone-call bots, online payment systems, WordPress or Shopify sites, or Ruby on Rails applications.
