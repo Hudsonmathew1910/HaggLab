@@ -7,7 +7,7 @@ from apps.content.models import FiverrGig, SiteSetting, Solution
 # Inquiry.service code -> service page (Solution) slug
 SERVICE_SLUGS = {
     'ai_chatbots': 'ai-chatbots-rag-assistants',
-    'saas_mvp': 'saas-mvps-ai-web-apps',
+    'saas_mvp': 'full-stack-web-apps',
     'nlp_ml': 'nlp-machine-learning-models',
     'python_automation': 'python-programs-automation',
     'ai_integration': 'ai-integration-support',

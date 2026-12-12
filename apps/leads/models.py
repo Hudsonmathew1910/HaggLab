@@ -8,9 +8,9 @@ class Inquiry(models.Model):
     """
     SERVICE_CHOICES = [
         ('ai_chatbots', 'AI chatbots and RAG assistants'),
-        ('saas_mvp', 'SaaS MVPs and AI web apps'),
-        ('nlp_ml', 'NLP and machine learning models'),
-        ('python_automation', 'Python programs and automation'),
+        ('saas_mvp', 'Full stack web app'),
+        ('nlp_ml', 'NLP and ML models'),
+        ('python_automation', 'Python programs, scripts and desktop apps'),
         ('ai_integration', 'AI integration and support'),
         ('not_sure', 'Not sure yet, or something custom'),
     ]

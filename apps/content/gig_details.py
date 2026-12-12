@@ -9,7 +9,7 @@ Used by migration 0011 and by seed_content. Keys are the gig links.
 """
 
 GIG_A = 'https://www.fiverr.com/hudson_mathew_j/build-a-custom-ai-document-assistant-with-rag-for-your-data'
-GIG_B = 'https://www.fiverr.com/hudson_mathew_j/build-a-custom-python-django-web-app-and-mvp-for-your-idea'
+GIG_B = 'https://www.fiverr.com/hudson_mathew_j/build-a-full-stack-web-app-with-login-admin-dashboard-and-payments'
 GIG_C = 'https://www.fiverr.com/hudson_mathew_j/build-nlp-and-machine-learning-models-for-your-business-data'
 GIG_D = 'https://www.fiverr.com/hudson_mathew_j/build-custom-python-programs-scripts-and-desktop-applications'
 
@@ -38,16 +38,15 @@ GIGS = {
         'packages': [
             pkg('Basic', 'FAQ Chatbot',
                 'A website chatbot that answers from your FAQ text, with a clean chat window and source code.',
-                60, 3, 1, ['1 LLM provider', 'Answers from your FAQ text', 'Web chat window', 'Source code']),
+                60, 3, 1, ['Functional web app', 'Chatbot integration', 'Source code']),
             pkg('Standard', 'RAG Document Assistant',
                 "Answers from your PDFs, CSV or Excel with the source shown, and 'I don't know' when unsure.",
-                150, 5, 2, ['Everything in Basic', 'RAG over PDF, CSV or Excel files', 'Source shown with each answer',
-                            'pgvector or Pinecone search', 'Handover document']),
+                150, 5, 2, ['Functional web app', 'Chatbot integration', 'AI model integration',
+                            'RAG over PDF, CSV or Excel files', 'Source code']),
             pkg('Premium', 'RAG, Tools and Fallback',
                 'RAG assistant with up to 3 tools, fallback across 3 AI providers, web chat and handover docs.',
-                250, 8, 3, ['Everything in Standard', 'Up to 3 tools, such as product search',
-                            'Fallback across 3 AI providers', 'Human review step for sensitive replies',
-                            'Source code and handover document']),
+                250, 7, 3, ['Functional web app', 'Chatbot integration', 'AI model integration',
+                            'Desktop application', 'Up to 3 tools & 3-provider fallback', 'Source code']),
         ],
         'extras': [
             extra('Faster delivery', 20, 2, 'Basic package in 2 days'),
@@ -56,7 +55,7 @@ GIGS = {
             extra('RAG on your files', 90, 2, 'RAG answers from your PDF, CSV or Excel files, with the source shown for each answer.'),
             extra('AI model fine-tuning', 60, 2),
             extra('Desktop application', 40, 1),
-            extra('Additional revision', 15, 0),
+            extra('Additional revision', 15, 1),
         ],
         'requirements': [
             ask('What problem should the chatbot solve? For example, answering customer questions or searching your documents.'),
@@ -84,56 +83,56 @@ GIGS = {
     },
     GIG_B: {
         'summary': (
-            'We build the first working version of your SaaS idea around one core workflow, show a demo every week, '
-            'and hand over code you own. Login, user roles and a database; dashboards, an admin panel and a REST API; '
-            'booking, ordering or customer-portal workflows; one AI feature if your idea needs it; and automated tests '
-            'for the key rule, such as no double bookings. Built with Python, Django or FastAPI, PostgreSQL or '
-            'Supabase. Not included: mobile apps and online payments.'),
+            'We build the first working version of your web app around one core workflow, show a demo every week, '
+            'and hand over code you own. Login, user roles and a database; an admin dashboard to manage orders, '
+            'content or requests; online checkout with Razorpay confirmed on the server; receipts, order records '
+            'and file uploads; and a REST API when other tools need to connect. Built with Django or Next.js, '
+            'Supabase or PostgreSQL. Not included: mobile apps.'),
         'packages': [
-            pkg('Basic', 'Starter Prototype',
-                'One core workflow with 2 to 3 pages, login and a database, built on Django.',
-                55, 4, 1, ['One core workflow', '2 to 3 pages', 'Login', 'Database', 'Responsive pages', 'Source code']),
-            pkg('Standard', 'Working MVP',
-                'MVP with user roles, database, REST API and admin panel, plus a demo every week.',
-                140, 8, 2, ['Everything in Basic', 'User roles', 'REST API', 'Admin panel', 'Dashboard', 'Weekly demo',
-                            'Handover document']),
-            pkg('Premium', 'MVP, AI and Tests',
-                'MVP plus one AI feature, automated tests, deployment help and handover documents.',
-                300, 14, 3, ['Everything in Standard', 'One AI feature', 'Automated tests for the key rule',
-                             'Deployment help', 'Handover walkthrough']),
+            pkg('Basic', 'Starter App',
+                'One core workflow with 3 pages, login and a database, built with Django or Next.js.',
+                55, 4, 1, ['3 pages', 'Design customization', 'Content upload', 'Responsive design',
+                           'Source code', 'Detailed code comments']),
+            pkg('Standard', 'App with Admin',
+                'Web app with user roles, admin dashboard, validated forms, file upload and a demo every week.',
+                140, 7, 2, ['5 pages', 'Content upload', 'Responsive design', 'Source code',
+                            'Detailed code comments', 'Admin dashboard & user roles']),
+            pkg('Premium', 'App with Payments',
+                'Store or donation style app with Razorpay checkout, order records, receipts and deployment help.',
+                330, 10, 3, ['6 pages', 'Design customization', 'Content upload', 'Responsive design',
+                             'Source code', 'Detailed code comments', 'Razorpay checkout & receipts']),
         ],
         'extras': [
             extra('Faster delivery', 20, 3, 'Basic package in 3 days'),
             extra('Faster delivery', 30, 5, 'Standard package in 5 days'),
-            extra('Faster delivery', 50, 9, 'Premium package in 9 days'),
-            extra('Roles, API, admin', 85, 4, 'User roles, a REST API and an admin panel added to the starter app.'),
-            extra('Additional page', 60, 2),
-            extra('Detailed code comments', 55, 3),
-            extra('Content upload', 45, 1),
-            extra('Additional revision', 15, 0),
+            extra('Faster delivery', 50, 7, 'Premium package in 7 days'),
+            extra('Additional revision', 15, 1),
+            extra('Design customization', 25, 2),
+            extra('Content upload', 25, 1),
+            extra('Detailed code comments', 30, 1),
+            extra('Additional page', 30, 2),
         ],
         'requirements': [
             ask('Describe your idea in 2 or 3 sentences and say who will use it.'),
-            ask('What is the one workflow the first version must do? For example, a customer books a free time slot.'),
+            ask('What is the one workflow the first version must do? For example, a customer books a slot or places an order.'),
             ask('Do users need to log in?', 'Multiple choice',
                 ['Yes, one type of user', 'Yes, several roles (for example admin and customer)', 'No login needed']),
-            ask('Do you have a design or wireframe?', 'Multiple choice',
-                ['Yes, I will attach it', 'Only rough notes', 'No, please suggest one']),
+            ask('Do you need online payments?', 'Multiple choice',
+                ['Yes, Razorpay checkout', 'No online payments needed', 'Not sure yet']),
             ask('What is your deadline, and which tools or systems must it connect to?'),
             ask('Attach any notes, sketches or examples of apps you like (optional).', 'Attachment'),
         ],
         'faqs': [
-            ('Can you build a custom web app from my idea?',
-             'Yes. We pick one core workflow first, such as a customer booking a slot, and build a working first '
-             'version with a demo each week.'),
-            ('Which technology do you use?',
-             'Python with Django or FastAPI, PostgreSQL or Supabase and REST APIs. If a React or Next.js front end is '
-             'needed, we build it with AI-assisted coding and test it.'),
-            ('Will I receive the source code?',
-             'Yes, and you own it after final payment. You also get a plain-language document that explains how to run it.'),
-            ('Do you build mobile apps or take online payments?',
-             'Not yet. We focus on web apps with login, database, dashboards and APIs. Online payments and mobile apps '
-             'are not included.'),
+            ('Do you use Django or Next.js?',
+             'Both. Django suits data-heavy apps and admin panels. Next.js with Supabase suits stores and websites. '
+             'One is chosen when you describe your idea.'),
+            ('Can you add online payments?',
+             'Yes, with Razorpay in the Premium package, or as an extra. Payments are confirmed on the server, '
+             'not only in the browser. Other gateways are not confirmed, so ask first.'),
+            ('Will I own the source code?',
+             'Yes, after final payment, with a plain-language document explaining how to run it.'),
+            ('Do you build mobile apps?',
+             'Not yet. We build web apps that work well on a phone browser.'),
         ],
     },
     GIG_C: {
@@ -146,26 +145,28 @@ GIGS = {
         'packages': [
             pkg('Basic', 'Clean Data and Baseline',
                 'Data cleaning, EDA and one baseline model with a short results report.',
-                90, 3, 1, ['Data cleaning', 'EDA with charts', 'One baseline model', 'Short results report', 'Source code']),
+                90, 3, 1, ['Research', 'Data preprocessing', 'Model creation',
+                           'Model testing & optimization', 'Source code']),
             pkg('Standard', 'Tuned Model and Report',
                 'Text classifier or forecast, tuned and compared with a baseline, with a full report.',
-                120, 6, 2, ['Everything in Basic', 'Feature engineering', 'Tuned NLP or forecasting model',
-                            'Error shown next to a baseline', 'Full report']),
+                120, 6, 2, ['Research', 'Data preprocessing', 'Model creation', 'Model testing & optimization',
+                            'Fine tuning', 'Source code', 'Model documentation']),
             pkg('Premium', 'Model, API and Docs',
                 'Tuned model served by a FastAPI endpoint, with charts, source code and handover documents.',
-                260, 10, 3, ['Everything in Standard', 'FastAPI endpoint', 'Charts', 'Handover documents',
-                             'LLM fine-tuning discussed on request']),
+                260, 10, 3, ['Research', 'Data preprocessing', 'Model creation', 'Model testing & optimization',
+                             'Fine tuning', 'Performance monitoring', 'Cloud deployment', 'API integration',
+                             'Source code', 'Model documentation']),
         ],
         'extras': [
             extra('Faster delivery', 20, 2, 'Basic package in 2 days'),
             extra('Faster delivery', 30, 4, 'Standard package in 4 days'),
-            extra('Faster delivery', 50, 6, 'Premium package in 6 days'),
+            extra('Faster delivery', 50, 7, 'Premium package in 7 days'),
             extra('API integration', 60, 2),
             extra('Cloud deployment', 40, 1),
             extra('Model documentation', 30, 3),
             extra('Fine tuning', 25, 1),
-            extra('Performance monitoring', 15, 0),
-            extra('Additional revision', 15, 0),
+            extra('Performance monitoring', 15, 1),
+            extra('Additional revision', 15, 1),
         ],
         'requirements': [
             ask("What do you want to predict or sort? For example, label support messages by urgency, or forecast "
@@ -206,21 +207,21 @@ GIGS = {
                 50, 3, 1, ['One script for one task', 'Source code', 'Simple run instructions']),
             pkg('Standard', 'Automation and Report',
                 'Excel or CSV automation with charts and a report, plus a log of every run.',
-                130, 6, 2, ['Everything in Basic', 'Excel or CSV input', 'Charts and a report', 'Run log', 'Handover notes']),
+                130, 6, 2, ['Source code', 'Detailed code comments', 'Excel or CSV charts and report', 'Run log']),
             pkg('Premium', 'Windows Desktop Tool',
                 'Windows tool with a simple window, action log, undo for file moves and full source code.',
-                280, 10, 3, ['Everything in Standard', 'Simple desktop window', 'Action log', 'Undo for file moves',
-                             'Optional AI summary step', 'Short walkthrough']),
+                280, 10, 3, ['Source code', 'Detailed code comments', 'Design customization',
+                             'Responsive design', 'Action log & undo for file moves']),
         ],
         'extras': [
             extra('Faster delivery', 20, 2, 'Basic package in 2 days'),
             extra('Faster delivery', 30, 4, 'Standard package in 4 days'),
-            extra('Faster delivery', 50, 6, 'Premium package in 6 days'),
+            extra('Faster delivery', 50, 7, 'Premium package in 7 days'),
             extra('Excel report, charts', 80, 3, 'Excel or CSV input with charts, a report and a log of every run.'),
             extra('Design customization', 60, 2),
             extra('Detailed code comments', 50, 1),
             extra('Responsive design', 40, 1),
-            extra('Additional revision', 15, 0),
+            extra('Additional revision', 15, 1),
         ],
         'requirements': [
             ask('Which repeat task should the program do? Describe the steps you do by hand today.'),

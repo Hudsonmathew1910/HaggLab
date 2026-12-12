@@ -159,3 +159,33 @@ class SiteNameAndIconTest(TestCase):
         self.assertEqual(site['url'], 'https://hagglab.alwaysdata.net/')
         self.assertTrue(org['logo'].endswith('/static/img/icons/icon-512.png'))
         self.assertIn('href="/favicon.ico"', html)
+
+
+class ClientProjectsViewTest(TestCase):
+    def test_home_projects_and_about_show_published_client_projects_without_personal_github(self):
+        for route in ('home', 'projects_hub', 'about'):
+            res = self.client.get(reverse(route))
+            self.assertContains(res, 'Delivered for our clients')
+            self.assertContains(res, 'Berrys')
+            self.assertContains(res, 'Nedivut')
+            self.assertContains(res, 'https://berrystores.in')
+            self.assertContains(res, 'https://nedivut-nine.vercel.app')
+            self.assertNotContains(res, 'Hudsonmathew1910')
+
+    def test_projects_hub_shows_client_projects_before_filters(self):
+        body = self.client.get(reverse('projects_hub')).content.decode()
+        self.assertLess(body.index('Delivered for our clients'), body.index('Filter projects'))
+
+    def test_unpublished_client_project_is_hidden(self):
+        from apps.content.models import ClientProject
+        ClientProject.objects.filter(slug='nedivut').update(published=False)
+        res = self.client.get(reverse('projects_hub'))
+        self.assertContains(res, 'Berrys')
+        self.assertNotContains(res, 'Nedivut')
+
+
+class ServiceRenameRedirectTest(TestCase):
+    def test_old_saas_mvp_slug_redirects_to_full_stack_web_apps(self):
+        res = self.client.get('/solutions/saas-mvps-ai-web-apps/')
+        self.assertEqual(res.status_code, 301)
+        self.assertTrue(res['Location'].endswith('/solutions/full-stack-web-apps/'))
