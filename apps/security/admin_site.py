@@ -82,3 +82,28 @@ class StudioAdminSite(admin.AdminSite):
     @method_decorator(ratelimit(key='ip', rate=admin_login_rate, method='POST', block=True))
     def login(self, request, extra_context=None):
         return super().login(request, extra_context)
+
+    def index(self, request, extra_context=None):
+        from django.db import DatabaseError
+        from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution
+        from apps.leads.models import Inquiry
+
+        context = dict(extra_context or {})
+        try:
+            context['studio_stats'] = {
+                'client_projects_live': ClientProject.objects.filter(published=True).count(),
+                'client_projects_total': ClientProject.objects.count(),
+                'demo_projects_live': Project.objects.filter(published=True, try_ready=True).count(),
+                'demo_projects_total': Project.objects.count(),
+                'services_live': Solution.objects.filter(published=True).count(),
+                'products_live': Product.objects.filter(published=True).count(),
+                'faqs_live': FAQ.objects.filter(published=True).count(),
+                'gigs_active': FiverrGig.objects.filter(active=True).count(),
+                'settings_count': SiteSetting.objects.count(),
+                'inquiries_total': Inquiry.objects.count(),
+            }
+            context['recent_inquiries'] = list(Inquiry.objects.order_by('-created_at')[:5])
+        except DatabaseError:
+            context['studio_stats'] = None
+            context['recent_inquiries'] = []
+        return super().index(request, extra_context=context)

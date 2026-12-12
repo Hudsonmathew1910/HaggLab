@@ -208,3 +208,20 @@ class ChipLabelTest(TestCase):
         passages = [{'title': 'About: Already built and deployed', 'url': '/about/', 'text': ''}]
         out = assistant.links_from('See [About](/about/) and [form](/start/).', passages)
         self.assertEqual([l['title'] for l in out], ['About HaggLab', 'Start a project'])
+
+
+class ClientProjectKnowledgeTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        knowledge.clear()
+
+    def test_client_projects_are_in_haggi_knowledge_without_personal_github(self):
+        _v, chunks = knowledge.get_chunks()
+        titles = [c['title'] for c in chunks]
+        self.assertIn('Delivered client projects', titles)
+        self.assertIn('Client project: Berrys', titles)
+        self.assertIn('Client project: Nedivut', titles)
+        directory = knowledge.get_directory()
+        self.assertIn('https://berrystores.in', directory)
+        self.assertIn('https://nedivut-nine.vercel.app', directory)
+        self.assertNotIn('Hudsonmathew1910', directory)

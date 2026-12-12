@@ -16,6 +16,10 @@
   </div>
 </header>
 
+{% if not current_solution %}
+  {% include "components/client_projects.html" with client_projects=client_projects panel=True %}
+{% endif %}
+
 <section class="section section--tight">
   <div class="wrap">
     {% url 'projects_hub' as hub %}

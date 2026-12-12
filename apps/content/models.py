@@ -234,3 +234,33 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ClientProject(models.Model):
+    """
+    A delivered client project built by the studio (not a self-serve Try it demo).
+    Shown on the Projects and About pages and known by Haggi.
+    Untick Published to hide a project without deleting it.
+    """
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True)
+    kind = models.CharField(max_length=100, help_text="Short label, e.g. 'Online clothing store'.")
+    summary = models.CharField(max_length=220, help_text="One-line summary of what was built.")
+    description = models.TextField(help_text="Plain-language description of what was delivered.")
+    stack = models.CharField(max_length=220, blank=True, help_text="Tools used, separated by commas.")
+    live_url = models.URLField(blank=True, help_text="Public website link, if live.")
+    github_url = models.URLField(blank=True, help_text="Repository link (kept in DB/admin; not shown publicly if personal).")
+    order = models.PositiveIntegerField(default=0)
+    published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Client project'
+        verbose_name_plural = 'Client projects'
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def stack_list(self):
+        return [part.strip() for part in self.stack.split(',') if part.strip()]

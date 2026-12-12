@@ -1,12 +1,12 @@
-﻿"""Refresh Haggi's knowledge as soon as anything it reads from is saved or deleted in the admin."""
+"""Refresh Haggi's knowledge as soon as anything it reads from is saved or deleted in the admin."""
 from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 
-from apps.content.models import FAQ, FiverrGig, Product, Project, SiteSetting, Solution
+from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution
 
 from . import knowledge
 
-WATCHED = (Solution, Project, FAQ, FiverrGig, SiteSetting, Product)
+WATCHED = (Solution, Project, ClientProject, FAQ, FiverrGig, SiteSetting, Product)
 
 
 @receiver(post_save)

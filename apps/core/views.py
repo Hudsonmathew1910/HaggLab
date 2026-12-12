@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
 from django.template.loader import render_to_string
-from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig
+from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig, ClientProject
 from apps.core.fiverr import faqs_for_site, fiverr_enabled
 from apps.content.gigs import gig_for
 from apps.content.services import OLD_SLUGS
@@ -26,6 +26,7 @@ def home_view(request):
         'solutions': solutions,
         'featured_projects': featured_projects,
         'hero_project': hero_project,
+        'client_projects': _published_client_projects(),
         'built': built_products(),
         'products': all_products(),
         'faqs': faqs,
@@ -58,6 +59,10 @@ def solution_detail_view(request, slug):
         'faqs': faqs,
     })
 
+def _published_client_projects():
+    return ClientProject.objects.filter(published=True).order_by('order', 'name')
+
+
 def projects_hub_view(request):
     solution_filter = request.GET.get('solution', '').strip()
     projects = Project.objects.public()
@@ -66,6 +71,7 @@ def projects_hub_view(request):
     solutions = Solution.objects.filter(published=True).order_by('order')
     return render(request, 'pages/projects_hub.html', {
         'projects': projects.distinct().order_by('order'),
+        'client_projects': _published_client_projects(),
         'solutions': solutions,
         'current_solution': solution_filter,
     })
@@ -95,6 +101,7 @@ def about_view(request):
     return render(request, 'pages/about.html', {
         'built': built_products(),
         'products': all_products(),
+        'client_projects': _published_client_projects(),
     })
 
 def faq_view(request):

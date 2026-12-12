@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Solution, Project, FAQ, SiteSetting, FiverrGig, Product
+from .models import Solution, Project, FAQ, SiteSetting, FiverrGig, Product, ClientProject
 from apps.security.models import AuditEvent
 
 class AuditedModelAdmin(admin.ModelAdmin):
@@ -31,7 +31,9 @@ class AuditedModelAdmin(admin.ModelAdmin):
 @admin.register(SiteSetting)
 class SiteSettingAdmin(AuditedModelAdmin):
     list_display = ('key', 'label', 'value')
+    list_editable = ('value',)
     search_fields = ('key', 'label', 'value')
+    readonly_fields = ('key', 'label')
 
 
 @admin.register(Solution)
@@ -62,6 +64,14 @@ class ProjectAdmin(AuditedModelAdmin):
     filter_horizontal = ('solutions',)
     # The Try it page replaced demo links; hiding the old field keeps it from blocking saves
     exclude = ('demo_url',)
+    fieldsets = (
+        ('Overview', {'fields': ('title', 'slug', 'headline', 'solutions', 'try_ready', 'published', 'order')}),
+        ('Problem & 3-step fix', {'fields': ('problem', 'cost_today', 'step1_title', 'step1_desc',
+                                             'step2_title', 'step2_desc', 'step3_title', 'step3_desc')}),
+        ('Fit & results', {'fields': ('built_for', 'use_cases', 'measured_text', 'expected_text',
+                                      'inside_text', 'delivered_count')}),
+        ('Links & media', {'fields': ('demo_note', 'video_url', 'github_url', 'fiverr_gig_slug', 'status')}),
+    )
 
 
 @admin.register(FAQ)
@@ -78,6 +88,20 @@ class ProductAdmin(AuditedModelAdmin):
     list_editable = ('order', 'published')
     prepopulated_fields = {'slug': ('name',)}
     search_fields = ('name', 'pitch', 'description')
+
+
+@admin.register(ClientProject)
+class ClientProjectAdmin(AuditedModelAdmin):
+    list_display = ('name', 'kind', 'live_url', 'order', 'published')
+    list_editable = ('order', 'published')
+    prepopulated_fields = {'slug': ('name',)}
+    list_filter = ('published',)
+    search_fields = ('name', 'kind', 'summary', 'description', 'stack')
+    fieldsets = (
+        ('Overview', {'fields': ('name', 'slug', 'kind', 'summary', 'description')}),
+        ('Stack & links', {'fields': ('stack', 'live_url', 'github_url')}),
+        ('Visibility', {'fields': ('published', 'order')}),
+    )
 
 
 @admin.register(FiverrGig)

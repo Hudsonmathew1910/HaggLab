@@ -1,6 +1,6 @@
 from django.test import override_settings
 from django.test import TestCase
-from apps.content.models import Solution, Project, FAQ, SiteSetting
+from apps.content.models import Solution, Project, FAQ, SiteSetting, ClientProject
 
 class ContentModelsTest(TestCase):
     def setUp(self):
@@ -59,3 +59,36 @@ class ProjectAdminTest(TestCase):
         self.assertContains(page, 'Try ready')
         form = self.client.get(r('admin:content_app_project_change', args=[project.pk]))
         self.assertNotContains(form, 'name="demo_url"')
+
+
+class ClientProjectTest(TestCase):
+    def test_seeded_client_projects_and_stack_list(self):
+        berrys = ClientProject.objects.get(slug='berrys')
+        nedivut = ClientProject.objects.get(slug='nedivut')
+        self.assertEqual(berrys.live_url, 'https://berrystores.in')
+        self.assertEqual(nedivut.live_url, 'https://nedivut-nine.vercel.app')
+        self.assertIn('Next.js', berrys.stack_list)
+        self.assertIn('Supabase (PostgreSQL + Storage)', nedivut.stack_list)
+
+
+class GigDetailsSyncTest(TestCase):
+    def test_gig_b_uses_full_stack_payments_url_and_packages(self):
+        from apps.content import gig_details
+        from apps.content.models import FiverrGig
+        self.assertIn('build-a-full-stack-web-app-with-login-admin-dashboard-and-payments', gig_details.GIG_B)
+        sol = Solution.objects.create(
+            title='Full stack web app', slug='full-stack-web-apps', headline='h', problem='p',
+            cost_today='c', step1_desc='1', step2_desc='2', step3_desc='3', expected_outcome='e', metrics='m',
+        )
+        gig = FiverrGig.objects.create(title='Full stack web app', url=gig_details.GIG_B)
+        gig.services.add(sol)
+        gig_details.apply(FiverrGig, FAQ)
+        gig.refresh_from_db()
+        self.assertEqual([p['price'] for p in gig.packages], [55, 140, 330])
+        self.assertEqual([p['title'] for p in gig.packages], ['Starter App', 'App with Admin', 'App with Payments'])
+
+    def test_fiverr_profile_url_is_set(self):
+        self.assertEqual(
+            SiteSetting.objects.get(key='fiverr_profile_url').value,
+            'https://www.fiverr.com/hudson_mathew_j',
+        )

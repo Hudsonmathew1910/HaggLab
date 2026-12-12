@@ -237,3 +237,24 @@ class AdminTwoFactorSetupTest(AdminTwoFactorTest):  # reuses the helpers (and re
         self.assertIn('Scan this', out.getvalue())
         call_command('admin_2fa', 'reset', 'owner', stdout=StringIO())
         self.assertRedirects(self.login(), self.index_url)  # password only again
+
+
+class AdminDashboardUXTest(TestCase):
+    def test_studio_dashboard_shows_stats_and_quick_actions(self):
+        from django.contrib.auth import get_user_model
+        from apps.leads.models import Inquiry
+        owner = get_user_model().objects.create_superuser('owner', 'owner@example.com', 'pw-12345-long')
+        Inquiry.objects.create(
+            name='Sam', email='sam@example.com', service='ai_chatbots',
+            problem='Need help', data_available='none', timeline='month', consent=True,
+        )
+        self.client.force_login(owner)
+        res = self.client.get(reverse('admin:index'))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'HaggLab Control Panel')
+        self.assertContains(res, 'Add Client Project')
+        self.assertContains(res, 'Add Demo Project')
+        self.assertContains(res, 'Recent Inquiries')
+        self.assertContains(res, 'Sam')
+        self.assertContains(res, 'AI chatbots and RAG assistants')
+        self.assertContains(res, 'Within a month')

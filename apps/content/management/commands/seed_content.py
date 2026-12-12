@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig
+from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig, ClientProject
 from apps.content import gig_details
 from apps.content.project_fit import PROJECT_FIT
 
@@ -30,7 +30,7 @@ class Command(BaseCommand):
             ("nda_policy", "NDA availability terms", ""),
             ("deletion_contact", "Direct instructions for data deletion", ""),
             ("fiverr_enabled", "Fiverr: auto = show Fiverr where a gig link exists, off = hide it, on = always show", "auto"),
-            ("fiverr_profile_url", "Fiverr profile link (used by every Fiverr button)", ""),
+            ("fiverr_profile_url", "Fiverr profile link (used by every Fiverr button)", "https://www.fiverr.com/hudson_mathew_j"),
             ("github_url", "GitHub profile link", ""),
             ("revisions_per_tier", "Revisions included (per package tier)", ""),
             ("link_heros_ai", "Heros live link", "https://hero-s-ai.alwaysdata.net/"),
@@ -45,66 +45,66 @@ class Command(BaseCommand):
         self.stdout.write("Seeding Solutions...")
         solutions_data = [
             {
-                "title": "AI chatbots, RAG assistants and LLM apps",
+                "title": "AI chatbots and RAG assistants",
                 "slug": "ai-chatbots-rag-assistants",
                 "headline": "Stop answering the same questions all day",
-                "problem": "Customers and staff ask the same things again and again. The answers sit in long documents, spreadsheets and old messages.",
-                "cost_today": "Someone searches files, copies an answer or replies from memory. Replies are slow and uneven.",
-                "step1_title": "Connect sources",
-                "step1_desc": "Connect your documents, FAQs, product list or data.",
-                "step2_title": "Answer with sources",
-                "step2_desc": "The assistant answers only from your own content and shows its source. If it cannot find the answer, it says \"I don't know\".",
-                "step3_title": "Human check",
-                "step3_desc": "A person approves anything unsure or sensitive.",
-                "expected_outcome": "Fewer repeat questions reach staff; a faster first reply.",
+                "problem": "Customers and staff ask the same questions all day while answers sit inside long PDFs, spreadsheets and FAQs.",
+                "cost_today": "Someone searches files, copies answers or replies from memory. Replies are slow and uneven.",
+                "step1_title": "Share your content",
+                "step1_desc": "Share your FAQs, PDFs, CSV/Excel files or product list.",
+                "step2_title": "Grounded answers",
+                "step2_desc": "We build the assistant in Python with LangChain, pgvector or Pinecone so it answers from your content, shows sources, and says \"I don't know\" when unsure.",
+                "step3_title": "Fallback & handover",
+                "step3_desc": "We add multi-model fallback across Gemini, OpenRouter or Groq, a human check for sensitive replies, and source code with handover notes.",
+                "expected_outcome": "Fewer repeat questions reach staff and faster first replies.",
                 "metrics": "repeat questions per week, share answered without staff",
                 "order": 1
             },
             {
-                "title": "SaaS MVPs and full-stack AI web apps",
-                "slug": "saas-mvps-ai-web-apps",
-                "headline": "Turn your idea into a working first version",
-                "problem": "You have an app or portal idea but no developer. Big quotes scare you off before you see anything working.",
-                "cost_today": "The idea stays in notes, or a long agency project starts before anyone has tested the idea.",
+                "title": "Full stack web app",
+                "slug": "full-stack-web-apps",
+                "headline": "Build a full-stack web app with login, admin dashboard and payments",
+                "problem": "You have an app idea, store or donation page that needs login, an admin panel or online checkout, without waiting months before seeing anything working.",
+                "cost_today": "The idea stays in notes, orders and requests are tracked by hand, or a slow agency build starts before anyone has tested the core workflow.",
                 "step1_title": "Core workflow",
-                "step1_desc": "Agree one core workflow, for example \"a customer books a slot\".",
+                "step1_desc": "Agree one core workflow, login roles and whether Razorpay checkout is needed.",
                 "step2_title": "Weekly demo",
-                "step2_desc": "We build a first working version, with a demo every week.",
+                "step2_desc": "We build the web app in Django or Next.js with a database, admin dashboard and server-verified payments, showing a demo every week.",
                 "step3_title": "Clean handover",
-                "step3_desc": "Handover with plain-language documents. You own the code.",
-                "expected_outcome": "A first version real users can try; a clear list of what to build next.",
-                "metrics": "the core workflow works end to end, feedback from first test users",
+                "step3_desc": "You get tested flows, plain-language run notes and full ownership of the source code.",
+                "expected_outcome": "A working full-stack web app real users can test, with login, admin tools and optional Razorpay checkout.",
+                "metrics": "core workflow completion, server-confirmed payments or admin actions",
                 "order": 2
             },
             {
-                "title": "NLP and machine learning models",
+                "title": "NLP and ML models",
                 "slug": "nlp-machine-learning-models",
                 "headline": "Turn your messy text and spreadsheets into predictions",
-                "problem": "You have text, tickets or sales history, and nobody has time to read it or predict from it.",
-                "cost_today": "Messages are sorted by hand. Stock and demand are ordered by gut feeling and last year's numbers.",
-                "step1_title": "Share your data",
-                "step1_desc": "Share your data as CSV, Excel or text.",
-                "step2_title": "Baseline first",
-                "step2_desc": "We clean it, build a simple baseline first, then a stronger model, and compare them.",
-                "step3_title": "Honest results",
-                "step3_desc": "You get the model, a results report with its error stated, and an API if you want one.",
-                "expected_outcome": "A prediction or classifier whose accuracy is stated next to a simple baseline, including when it does not beat it.",
+                "problem": "You have text, support tickets or sales history, but nobody has time to read it or predict from it.",
+                "cost_today": "Messages are sorted by hand, and stock or demand is ordered by gut feeling and last year's numbers.",
+                "step1_title": "Share sample data",
+                "step1_desc": "Share a CSV, Excel file or exported text from your tools.",
+                "step2_title": "Baseline comparison",
+                "step2_desc": "We clean the data, build a simple baseline first, then a stronger model in scikit-learn, XGBoost or CatBoost and compare them.",
+                "step3_title": "Report & API",
+                "step3_desc": "You get the model, a results report showing error and failure cases next to the baseline, source code and an optional FastAPI endpoint.",
+                "expected_outcome": "A classifier or forecast whose accuracy and failure cases are stated next to a simple baseline.",
                 "metrics": "model error compared with a simple baseline",
                 "order": 3
             },
             {
-                "title": "Custom Python programs and workflow automation",
+                "title": "Python programs, scripts and desktop apps",
                 "slug": "python-programs-automation",
-                "headline": "Stop the copy-paste. Let a tool do the repeat work.",
-                "problem": "Staff spend hours copying numbers, renaming files, building the same report and summarizing pages.",
-                "cost_today": "The same steps repeat every week. Small copy errors slip in, and nobody enjoys the task.",
-                "step1_title": "Name the task",
-                "step1_desc": "Name the repeated task.",
-                "step2_title": "Safe automation",
-                "step2_desc": "We build a Python tool that does the steps and asks before anything risky.",
-                "step3_title": "Logged actions",
-                "step3_desc": "It keeps a log of what it did, and file moves can be undone.",
-                "expected_outcome": "Hours saved on the named task; fewer copy-paste errors.",
+                "headline": "Stop the copy-paste. Let a Python tool do the repeat work.",
+                "problem": "Your team spends hours copying numbers, renaming files or building the same Excel or CSV report every week.",
+                "cost_today": "The same manual steps repeat every week, copy errors slip in, and nobody enjoys the work.",
+                "step1_title": "Describe the steps",
+                "step1_desc": "Share the repeat task, sample files and roughly how many hours a week it takes.",
+                "step2_title": "Build & test safely",
+                "step2_desc": "We build a Python script, Excel/CSV chart tool or Windows desktop app that asks before risky steps and logs every run.",
+                "step3_title": "Handover with undo",
+                "step3_desc": "You get full source code, plain-language run notes and undo for file moves in the desktop tool.",
+                "expected_outcome": "Hours saved on the repeated task and fewer manual copy-paste errors.",
                 "metrics": "hours per week before and after, errors per month",
                 "order": 4
             },
@@ -219,7 +219,7 @@ class Command(BaseCommand):
                 "inside_text": "Django, user roles, mobile-first pages.",
                 "fiverr_gig_slug": "bookit",
                 "order": 4,
-                "solutions": ["saas-mvps-ai-web-apps"]
+                "solutions": ["full-stack-web-apps"]
             },
             {
                 "title": "MVPStarter",
@@ -241,7 +241,7 @@ class Command(BaseCommand):
                 "inside_text": "Django or FastAPI, PostgreSQL, user roles, a status workflow with rules, a dashboard, a REST API.",
                 "fiverr_gig_slug": "mvpstarter",
                 "order": 5,
-                "solutions": ["saas-mvps-ai-web-apps"]
+                "solutions": ["full-stack-web-apps"]
             },
             {
                 "title": "SupportFlow",
@@ -369,7 +369,7 @@ class Command(BaseCommand):
             ("Who owns the code?", "You own the finished project deliverables after final payment.", "home", 4),
             ("What if the AI gives a wrong answer?", "It can. We test with questions written for your case, show where it fails, and add I don't know answers and a human check for sensitive items. No AI tool is right every time.", "home", 5),
             ("What happens to my data?", "See Security and data. The demos run on built-in sample data and do not accept file uploads.", "faq", 8),
-            ("What do you not build?", "Mobile apps, phone-call bots, online payment systems, WordPress or Shopify work, and Ruby on Rails.", "faq", 9),
+            ("What do you not build?", "Mobile apps, phone-call bots, WordPress or Shopify work, and Ruby on Rails. (Razorpay checkout is offered for full-stack web apps.)", "faq", 9),
         ]
 
         for q, a, page, order in faqs_data:
@@ -377,6 +377,7 @@ class Command(BaseCommand):
 
         # Confirmed policy (2026-10-22): set it wherever the admin value is still blank
         SiteSetting.objects.filter(key="code_ownership_terms", value="").update(value="You own the finished project and its code after final payment.")
+        SiteSetting.objects.filter(key="fiverr_profile_url", value="").update(value="https://www.fiverr.com/hudson_mathew_j")
 
         # "Built for" and "Use cases": fill only where still blank, so admin edits win
         for slug, (built_for, uses) in PROJECT_FIT.items():
@@ -408,16 +409,16 @@ class Command(BaseCommand):
         # One gig per service (Gigs A to D in Hagglab_services_projects_gigs.md). AI integration and support
         # has no gig of its own: PageMind is sold as an add-on on the AI assistant gig.
         KNOWN_GIGS = [
-            ('AI chatbots and RAG assistants',
+            ('Custom AI chatbots and RAG assistants',
              'https://www.fiverr.com/hudson_mathew_j/build-a-custom-ai-document-assistant-with-rag-for-your-data',
              ['documind', 'insightdesk', 'shopassist', 'pagemind'], ['ai-chatbots-rag-assistants']),
-            ('SaaS MVPs and AI web apps',
-             'https://www.fiverr.com/hudson_mathew_j/build-a-custom-python-django-web-app-and-mvp-for-your-idea',
-             ['bookit', 'mvpstarter'], ['saas-mvps-ai-web-apps']),
+            ('Full stack web app with login, admin dashboard and payments',
+             'https://www.fiverr.com/hudson_mathew_j/build-a-full-stack-web-app-with-login-admin-dashboard-and-payments',
+             ['bookit', 'mvpstarter'], ['full-stack-web-apps']),
             ('NLP and machine learning models',
              'https://www.fiverr.com/hudson_mathew_j/build-nlp-and-machine-learning-models-for-your-business-data',
              ['supportflow', 'forecastboard'], ['nlp-machine-learning-models']),
-            ('Python programs and automation',
+            ('Custom Python programs, scripts and desktop applications',
              'https://www.fiverr.com/hudson_mathew_j/build-custom-python-programs-scripts-and-desktop-applications',
              ['reportbot', 'deskpilot'], ['python-programs-automation']),
         ]
@@ -442,5 +443,42 @@ class Command(BaseCommand):
         # The demos do not accept uploads, so the old 24-hour upload answer was not true
         FAQ.objects.filter(question="What happens to my data?", answer__contains="deleted after 24 hours").update(
             answer="See Security and data. The demos run on built-in sample data and do not accept file uploads.")
+
+        client_projects = [
+            {
+                'name': 'Berrys',
+                'slug': 'berrys',
+                'kind': 'Online clothing store',
+                'order': 1,
+                'summary': "Online storefront for children's clothing with customer accounts, order tracking, and a private staff dashboard.",
+                'description': (
+                    "Built for Berry's: a customer storefront to browse and filter products by category and size, save "
+                    "favourites, sign in, and follow orders from packing through delivery, alongside a private staff "
+                    "dashboard for catalog, stock, promotions, analytics, and website content."
+                ),
+                'stack': 'Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM',
+                'live_url': 'https://berrystores.in',
+                'github_url': 'https://github.com/Hudsonmathew1910/Berrys',
+                'published': True,
+            },
+            {
+                'name': 'Nedivut',
+                'slug': 'nedivut',
+                'kind': 'Charitable trust website',
+                'order': 2,
+                'summary': 'Public website for Nedivut Charitable Trust with enquiry, education-support, donation, and impact workflows.',
+                'description': (
+                    'Built for Nedivut Charitable Trust, Coimbatore: public programme and impact pages, a spam-protected '
+                    'enquiry form, an education-support request flow with private document uploads, donation handling '
+                    'with PDF receipts, and an approved-metrics workflow with audit logs.'
+                ),
+                'stack': 'Next.js, TypeScript, Tailwind CSS, Supabase (PostgreSQL + Storage), Resend',
+                'live_url': 'https://nedivut-nine.vercel.app',
+                'github_url': 'https://github.com/Hudsonmathew1910/Nedivut',
+                'published': True,
+            },
+        ]
+        for cp in client_projects:
+            save(ClientProject, {'slug': cp['slug']}, cp)
 
         self.stdout.write(self.style.SUCCESS("Database seeded successfully with verified Content.md entries."))

@@ -50,9 +50,10 @@ def company_chunks():
 
     lines = [
         f'{studio} is a software and AI studio. It builds working tools for small businesses and startups: '
-        'AI chatbots and assistants, SaaS MVPs and web apps, NLP and machine learning models, Python programs and '
-        'automation, and AI integration for existing apps. It fixes one business problem at a time, shows a working '
-        'demo before you hire, gives a working demo every week during a build, and hands over the code.',
+        'AI chatbots and RAG assistants, full stack web apps with login, admin dashboards and Razorpay payments, '
+        'NLP and ML models, Python programs, scripts and desktop apps, and AI integration for existing apps. '
+        'It fixes one business problem at a time, shows a working demo before you hire, gives a working demo '
+        'every week during a build, and hands over the code.',
         'Visitors can try sample versions of the projects on the Try it pages before hiring.',
         f'How to start: describe the problem on the Start a project form ({reverse("start_project")}). '
         'Picking a service shows its packages and prices; the scope and price are agreed before any work starts.',
@@ -209,6 +210,27 @@ def project_chunks():
     return out
 
 
+# ---------------------------------------------------------------- client projects
+def client_project_chunks():
+    from apps.content.models import ClientProject
+
+    rows = list(ClientProject.objects.filter(published=True).order_by('order', 'name'))
+    if not rows:
+        return []
+    hub = reverse('projects_hub') + '#client-work-title'
+    overview = [f'{cp.name} ({cp.kind}): {cp.summary}' for cp in rows]
+    out = [chunk('Delivered client projects', hub,
+                 f'{len(rows)} delivered client projects: ' + ' | '.join(overview), 'overview')]
+    for cp in rows:
+        parts = [f'{cp.name} is a delivered client project ({cp.kind}). {cp.description}']
+        if cp.stack:
+            parts.append(f'Built with: {cp.stack}.')
+        if cp.live_url:
+            parts.append(f'Live site: {cp.live_url}.')
+        out.append(chunk(f'Client project: {cp.name}', cp.live_url or hub, ' '.join(parts), 'project'))
+    return out
+
+
 # ---------------------------------------------------------------- FAQs
 def faq_chunks():
     from apps.content.models import FAQ
@@ -324,7 +346,7 @@ def page_chunks():
 # ---------------------------------------------------------------- site directory: every page and its link
 def directory():
     """A compact list of every public page, sent with every question so Haggi can always link correctly."""
-    from apps.content.models import Project, Solution
+    from apps.content.models import ClientProject, Project, Solution
     from apps.content.services import service_for
     from apps.core.built import all_products
     from apps.core.fiverr import fiverr_enabled
@@ -336,6 +358,8 @@ def directory():
     lines.append(f'All projects: {reverse("projects_hub")}')
     lines += [f'- {p.title}: try it {reverse("try_project", args=[p.slug])}, details {reverse("project_detail", args=[p.slug])}'
               for p in Project.objects.public().order_by('order')]
+    lines += [f'Client project {cp.name}: {cp.live_url or (reverse("projects_hub") + "#client-work-title")}'
+              for cp in ClientProject.objects.filter(published=True).order_by('order', 'name')]
     lines += [f'Product {p["name"]}: {p["link"] or reverse("about")}' for p in all_products()]
     lines += [f'Start a project (form, packages, prices): {reverse("start_project")}',
               f'How a project works: {reverse("process")}', f'About: {reverse("about")}',
@@ -359,7 +383,7 @@ def cached_page_chunks():
     return [dict(c) for c in _pages['chunks']]
 
 
-SOURCES = [company_chunks, service_chunks, project_chunks, faq_chunks, cached_page_chunks]
+SOURCES = [company_chunks, service_chunks, project_chunks, client_project_chunks, faq_chunks, cached_page_chunks]
 
 
 def build():
