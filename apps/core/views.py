@@ -163,9 +163,9 @@ def sitemap_xml_view(request):
     }, content_type="application/xml")
 
 
-def google_verification_view(request):
+def google_verification_view(request, filename='google848a3ada06e16e93.html'):
     """Google Search Console's HTML-file verification: this exact one-line text at the site root."""
-    return HttpResponse('google-site-verification: google848a3ada06e16e93.html', content_type='text/html; charset=utf-8')
+    return HttpResponse(f'google-site-verification: {filename}', content_type='text/html; charset=utf-8')
 
 
 def favicon_view(request):

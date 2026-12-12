@@ -18,7 +18,10 @@ urlpatterns = [
     path('health/', views.health_check, name='health_check'),
     path('robots.txt', views.robots_txt_view, name='robots'),
     path('favicon.ico', views.favicon_view, name='favicon'),
-    # Google Search Console ownership check (keep it: removing it can un-verify the site)
-    path('google848a3ada06e16e93.html', views.google_verification_view, name='google_verification'),
+    # Google Search Console ownership checks (keep both: removing one can un-verify that host)
+    path('google848a3ada06e16e93.html', views.google_verification_view,
+         {'filename': 'google848a3ada06e16e93.html'}, name='google_verification'),
+    path('googlebd2d4f725711ef4f.html', views.google_verification_view,
+         {'filename': 'googlebd2d4f725711ef4f.html'}, name='google_verification_pythonanywhere'),
     path('sitemap.xml', views.sitemap_xml_view, name='sitemap'),
 ]
