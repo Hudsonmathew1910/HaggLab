@@ -121,10 +121,11 @@ class NotFoundPageTest(TestCase):
 
 
 class GoogleVerificationTest(TestCase):
-    def test_search_console_file_is_served_at_the_root(self):
-        r = self.client.get('/google848a3ada06e16e93.html')
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.content.decode(), 'google-site-verification: google848a3ada06e16e93.html')
+    def test_search_console_files_are_served_at_the_root(self):
+        for filename in ('google848a3ada06e16e93.html', 'googlebd2d4f725711ef4f.html'):
+            r = self.client.get(f'/{filename}')
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.content.decode(), f'google-site-verification: {filename}')
 
 
 class RobotsSitemapTest(TestCase):
