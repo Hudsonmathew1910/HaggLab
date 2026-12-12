@@ -12,8 +12,8 @@
   <div class="wrap page-head__grid">
     <div>
       <p class="eyebrow">Fiverr</p>
-      <h1>Hire us on Fiverr</h1>
-      <p class="lead">Fiverr gives you buyer protection, order tracking and secure payment. We keep chat, orders and payment there.</p>
+      <h1>{% site_text 'hire_fiverr.title' 'Hire us on Fiverr' %}</h1>
+      <p class="lead">{% site_text 'hire_fiverr.lead' 'Fiverr gives you buyer protection, order tracking and secure payment. We keep chat, orders and payment there.' %}</p>
     </div>
     <div class="btn-row">
       <a href="{{ FIVERR_URL|utm:'hire-page' }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">{% if IS_FIVERR or not SITE.fiverr_profile_url %}Message us on Fiverr{% else %}Open our Fiverr profile{% endif %} {% include "components/icon.html" with name="external" %}</a>
@@ -40,8 +40,8 @@
   <div class="wrap split">
     <div class="split__sticky">
       <p class="eyebrow">Gigs</p>
-      <h2 id="gigs-title">Find the gig closest to your problem</h2>
-      <p class="muted mt-4">Not sure which gig? Message us on Fiverr and describe the problem. Use the brief checklist below.</p>
+      <h2 id="gigs-title">{% site_text 'hire_fiverr.gigs_title' 'Find the gig closest to your problem' %}</h2>
+      <p class="muted mt-4">{% site_text 'hire_fiverr.gigs_note' 'Not sure which gig? Message us on Fiverr and describe the problem. Use the brief checklist below.' %}</p>
     </div>
     <div class="gigs">
       {% for g in gigs %}

@@ -264,3 +264,36 @@ class ClientProject(models.Model):
     @property
     def stack_list(self):
         return [part.strip() for part in self.stack.split(',') if part.strip()]
+
+
+class WebsiteText(models.Model):
+    """
+    Editable website copy shown across public pages (headings, intros, footer, CTAs).
+    Leaving text blank falls back to default_text so pages never render empty.
+    """
+    PAGE_CHOICES = [
+        ('global', 'Global (header, footer, CTA)'),
+        ('home', 'Home'),
+        ('solutions', 'Services'),
+        ('projects', 'Projects'),
+        ('about', 'About'),
+        ('process', 'How it works'),
+        ('security', 'Security and data'),
+        ('faq', 'FAQ'),
+        ('start', 'Start a project'),
+        ('hire_fiverr', 'Hire on Fiverr'),
+    ]
+
+    key = models.CharField(max_length=100, unique=True, help_text="Template lookup key, e.g. home.hero_title.")
+    page = models.CharField(max_length=30, choices=PAGE_CHOICES, default='global')
+    label = models.CharField(max_length=200, help_text="Where this text appears on the website.")
+    text = models.TextField(blank=True, help_text="Live wording shown on the site. Blank falls back to Default text.")
+    default_text = models.TextField(blank=True, help_text="Original wording kept for reset and fallback.")
+
+    class Meta:
+        ordering = ['page', 'key']
+        verbose_name = 'Website text'
+        verbose_name_plural = 'Website texts'
+
+    def __str__(self):
+        return f"{self.get_page_display()} — {self.label}"

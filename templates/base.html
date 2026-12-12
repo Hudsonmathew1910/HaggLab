@@ -41,7 +41,7 @@
       <a href="{% url 'home' %}" class="brand" aria-label="{{ STUDIO_NAME }} home">
         {% include "components/mark.html" %}
         <span class="brand__name">{{ STUDIO_NAME }}</span>
-        <span class="brand__tag">Software &amp; AI studio</span>
+        <span class="brand__tag">{% site_text 'global.brand_tag' 'Software & AI studio' %}</span>
       </a>
 
       <nav class="nav" aria-label="Main">
@@ -155,7 +155,7 @@
             {% include "components/mark.html" %}
             <span class="brand__name">{{ STUDIO_NAME }}</span>
           </a>
-          <p>{{ STUDIO_NAME }}, a software and AI studio. Try any of our projects before you hire.</p>
+          <p>{% site_text 'global.footer_desc' 'HaggLab, a software and AI studio. Try any of our projects before you hire.' %}</p>
         </div>
 
         <div class="footer-col">
@@ -193,7 +193,7 @@
       </div>
 
       <div class="footer-bottom">
-        <p>&copy; {% now "Y" %} {{ STUDIO_NAME }}. We use privacy-friendly, first-party analytics.</p>
+        <p>&copy; {% now "Y" %} {{ STUDIO_NAME }}. {% site_text 'global.footer_analytics' 'We use privacy-friendly, first-party analytics.' %}</p>
         <p><a href="{% url 'privacy_policy' %}">Privacy</a> &nbsp;&middot;&nbsp; <a href="{% url 'terms_of_service' %}">Terms</a></p>
       </div>
     </div>

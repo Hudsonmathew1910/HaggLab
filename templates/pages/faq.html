@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load site_tags %}
 
 {% block title %}FAQ | {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}Answers about trying our tools, ordering, ownership and data.{% endblock %}
@@ -10,8 +11,8 @@
 <header class="page-head">
   <div class="wrap">
     <p class="eyebrow">FAQ</p>
-    <h1>Frequently asked questions</h1>
-    <p class="lead">Answers about trying our tools, ordering, ownership and data.</p>
+    <h1>{% site_text 'faq.title' 'Frequently asked questions' %}</h1>
+    <p class="lead">{% site_text 'faq.lead' 'Answers about trying our tools, ordering, ownership and data.' %}</p>
   </div>
 </header>
 

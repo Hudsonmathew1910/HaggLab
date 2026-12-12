@@ -5,3 +5,6 @@ class ContentConfig(AppConfig):
     name = 'apps.content'
     label = 'content_app'
     verbose_name = 'Content'
+
+    def ready(self):
+        from . import signals  # noqa: F401

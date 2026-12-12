@@ -85,7 +85,7 @@ class StudioAdminSite(admin.AdminSite):
 
     def index(self, request, extra_context=None):
         from django.db import DatabaseError
-        from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution
+        from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution, WebsiteText
         from apps.leads.models import Inquiry
 
         context = dict(extra_context or {})
@@ -100,6 +100,7 @@ class StudioAdminSite(admin.AdminSite):
                 'faqs_live': FAQ.objects.filter(published=True).count(),
                 'gigs_active': FiverrGig.objects.filter(active=True).count(),
                 'settings_count': SiteSetting.objects.count(),
+                'website_texts_count': WebsiteText.objects.count(),
                 'inquiries_total': Inquiry.objects.count(),
             }
             context['recent_inquiries'] = list(Inquiry.objects.order_by('-created_at')[:5])

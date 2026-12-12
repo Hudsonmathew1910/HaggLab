@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load site_tags static %}
 
 {% block title %}About {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}A software and AI studio that shows its work. Working tools for small businesses and startups, one problem at a time.{% endblock %}
@@ -12,14 +12,14 @@
   <div class="wrap page-head__grid">
     <div>
       <p class="eyebrow">About</p>
-      <h1>A small studio that shows its work</h1>
-      <p class="lead">{{ STUDIO_NAME }} builds working AI and data tools for small businesses and startups. We fix one business problem at a time, show a working demo before you hire, and hand over a tool you can run.</p>
+      <h1>{% site_text 'about.title' 'A small studio that shows its work' %}</h1>
+      <p class="lead">{% site_text 'about.lead' 'HaggLab builds working AI and data tools for small businesses and startups. We fix one business problem at a time, show a working demo before you hire, and hand over a tool you can run.' %}</p>
     </div>
     <div class="page-head__side">
       <img class="art art--head" src="{% static 'img/hagglab/about-studio.svg' %}" alt="" width="480" height="300" decoding="async">
       <div class="page-head__aside">
-      <strong>No middlemen</strong>
-      You deal directly with the studio that builds your project, from the first message to handover.
+      <strong>{% site_text 'about.no_middlemen_title' 'No middlemen' %}</strong>
+      {% site_text 'about.no_middlemen_text' 'You deal directly with the studio that builds your project, from the first message to handover.' %}
     </div>
     </div>
   </div>
@@ -54,7 +54,7 @@
     <div class="split__sticky">
       <p class="eyebrow">Capabilities</p>
       <h2 id="stack-title">What we build with</h2>
-      <p class="lead mt-4">Proven tools, chosen so you can keep running what we hand over.</p>
+      <p class="lead mt-4">{% site_text 'about.stack_lead' 'Proven tools, chosen so you can keep running what we hand over.' %}</p>
     </div>
     <dl class="spec">
       <div class="spec__row"><dt>Web applications</dt><dd>Python, Django and PostgreSQL. Fast pages that work well with search engines.</dd></div>
@@ -117,7 +117,7 @@
     </div>
     <div>
       <p class="eyebrow">Honest scope</p>
-      <h2>What we don’t do yet</h2>
+      <h2>{% site_text 'about.dont_do_title' 'What we don’t do yet' %}</h2>
       <ul class="cross-list mt-6">
         <li>{% include "components/icon.html" with name="cross" %}<span>Mobile apps</span></li>
         <li>{% include "components/icon.html" with name="cross" %}<span>Phone-call bots</span></li>

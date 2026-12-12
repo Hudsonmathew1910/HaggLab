@@ -252,6 +252,7 @@ class AdminDashboardUXTest(TestCase):
         res = self.client.get(reverse('admin:index'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'HaggLab Control Panel')
+        self.assertContains(res, 'Website Texts')
         self.assertContains(res, 'Add Client Project')
         self.assertContains(res, 'Add Demo Project')
         self.assertContains(res, 'Recent Inquiries')

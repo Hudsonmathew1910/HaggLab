@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Solution, Project, FAQ, SiteSetting, FiverrGig, Product, ClientProject
+from django.db.models import F
+from .models import Solution, Project, FAQ, SiteSetting, FiverrGig, Product, ClientProject, WebsiteText
+from .website_texts import clear_text_cache
 from apps.security.models import AuditEvent
 
 class AuditedModelAdmin(admin.ModelAdmin):
@@ -123,3 +125,35 @@ class FiverrGigAdmin(AuditedModelAdmin):
     @admin.display(description='Projects')
     def covers(self, obj):
         return ', '.join(p.title for p in obj.projects.all()) or '-'
+
+
+@admin.register(WebsiteText)
+class WebsiteTextAdmin(AuditedModelAdmin):
+    list_display = ('label', 'page', 'short_text', 'key')
+    list_filter = ('page',)
+    search_fields = ('key', 'label', 'text', 'default_text')
+    readonly_fields = ('key', 'page', 'label', 'default_text')
+    actions = ('reset_to_default',)
+    fieldsets = (
+        ('Where it appears', {'fields': ('page', 'label', 'key')}),
+        ('Wording', {'fields': ('text', 'default_text')}),
+    )
+
+    @admin.display(description='Current wording')
+    def short_text(self, obj):
+        value = (obj.text or obj.default_text or '').strip()
+        return value[:80] + ('...' if len(value) > 80 else '')
+
+    @admin.action(description='Reset selected texts to default')
+    def reset_to_default(self, request, queryset):
+        updated = queryset.update(text=F('default_text'))
+        clear_text_cache()
+        from apps.assistant import knowledge
+        knowledge.clear()
+        self.message_user(request, f'{updated} website text(s) reset to default.')
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return False

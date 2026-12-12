@@ -48,3 +48,10 @@ def inr(usd, rate):
     except (TypeError, ValueError):
         return ''
     return inr_text(usd, rate) if rate > 0 else ''
+
+
+@register.simple_tag
+def site_text(key, default=''):
+    """Return editable WebsiteText copy for key, falling back to default."""
+    from apps.content.website_texts import get_text
+    return get_text(key, default)

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load site_tags static %}
 
 {% block title %}Start a project | {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}Tell us the problem. We’ll say whether we can fix it.{% endblock %}
@@ -12,8 +12,8 @@
   <div class="wrap form-shell">
     <aside>
       <p class="eyebrow">Start a project</p>
-      <h1>Tell us the problem</h1>
-      <p class="lead mt-4">It takes two minutes. We read every message{% if SITE.reply_time %} and reply {{ SITE.reply_time }}{% endif %}.</p>
+      <h1>{% site_text 'start.title' 'Tell us the problem' %}</h1>
+      <p class="lead mt-4">{% site_text 'start.lead_prefix' 'It takes two minutes. We read every message' %}{% if SITE.reply_time %} and reply {{ SITE.reply_time }}{% endif %}.</p>
 
       <img class="art art--side mt-6" src="{% static 'img/hagglab/start-project.svg' %}" alt="" width="480" height="300" decoding="async">
       <div class="aside-card mt-6">

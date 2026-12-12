@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load site_tags %}
 
 {% block title %}Projects you can try | {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}Projects, each solving one business problem. Try each one on sample data.{% endblock %}
@@ -10,8 +11,8 @@
 <header class="page-head">
   <div class="wrap">
     <p class="eyebrow">Projects</p>
-    <h1>Projects: problems we set out to solve</h1>
-    <p class="lead">Each project solves one business problem. Pick one and try it right now.</p>
+    <h1>{% site_text 'projects.title' 'Projects: problems we set out to solve' %}</h1>
+    <p class="lead">{% site_text 'projects.lead' 'Each project solves one business problem. Pick one and try it right now.' %}</p>
 
   </div>
 </header>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load site_tags static %}
 
 {% block title %}How a project works | {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}Four steps: tell us the problem, agree the scope, see it grow, take it over.{% endblock %}
@@ -11,8 +11,8 @@
 <header class="page-head">
   <div class="wrap">
     <p class="eyebrow">Process</p>
-    <h1>How a project works</h1>
-    <p class="lead">Four steps: tell us the problem, agree the scope, see it grow, take it over.</p>
+    <h1>{% site_text 'process.title' 'How a project works' %}</h1>
+    <p class="lead">{% site_text 'process.lead' 'Four steps: tell us the problem, agree the scope, see it grow, take it over.' %}</p>
     <ol class="rail rail--light mt-8">
       <li class="rail__step"><span class="rail__n">01</span><h3>Tell us the problem</h3></li>
       <li class="rail__step"><span class="rail__n">02</span><h3>Agree the scope</h3></li>
@@ -64,7 +64,7 @@
     <div class="split__sticky">
       <p class="eyebrow">Principles</p>
       <h2 id="why-title">Why choose us</h2>
-      <p class="lead mt-4">You deal directly with the studio that builds your project, and you see it working before you decide.</p>
+      <p class="lead mt-4">{% site_text 'process.why_lead' 'You deal directly with the studio that builds your project, and you see it working before you decide.' %}</p>
     </div>
     <div class="principles">
       <div class="principle"><h3>{% include "components/icon.html" with name="alert" %}Problem first</h3><p>We start with what hurts, not with technology.</p></div>
@@ -98,7 +98,7 @@
       </div>
       <div class="not-yet">
         <strong>What we don’t do yet</strong>
-        <p>Mobile apps, phone-call bots and payment systems.</p>
+        <p>{% site_text 'process.dont_do_text' 'Mobile apps, phone-call bots, WordPress or Shopify work, and Ruby on Rails. (Razorpay checkout is offered for full-stack web apps.)' %}</p>
       </div>
     </div>
   </div>

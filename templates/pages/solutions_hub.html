@@ -12,12 +12,12 @@
   <div class="wrap page-head__grid">
     <div>
       <p class="eyebrow">Services</p>
-      <h1>Business problems we fix</h1>
-      <p class="lead">Pick the problem that sounds like yours. Each page shows how the fix works, the related projects, and what to expect.</p>
+      <h1>{% site_text 'solutions.title' 'Business problems we fix' %}</h1>
+      <p class="lead">{% site_text 'solutions.lead' 'Pick the problem that sounds like yours. Each page shows how the fix works, the related projects, and what to expect.' %}</p>
     </div>
     <div class="page-head__aside">
-      <strong>Not sure which one fits?</strong>
-      Describe the problem in a few sentences and we will tell you whether we can fix it.
+      <strong>{% site_text 'solutions.aside_title' 'Not sure which one fits?' %}</strong>
+      {% site_text 'solutions.aside_text' 'Describe the problem in a few sentences and we will tell you whether we can fix it.' %}
       <div class="mt-4">
         {% if IS_FIVERR %}
           <a href="{% url 'hire_fiverr' %}" class="link-arrow">Message us on Fiverr {% include "components/icon.html" with name="arrow" %}</a>

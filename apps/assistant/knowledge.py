@@ -437,3 +437,4 @@ def clear():
     except ValueError:
         cache.set(CACHE_KEY, 2, None)
     _memory['version'] = None
+    _pages.update(built_at=-PAGE_SECONDS, chunks=[])

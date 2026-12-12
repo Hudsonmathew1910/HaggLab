@@ -36,9 +36,9 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
     <div>
-      <p class="hero__kicker"><b>Software &amp; AI</b> Working tools for small businesses and startups</p>
-      <h1 id="hero-title" class="display">AI assistants, MVPs and machine learning models. <span class="soft">Built around one business problem.</span></h1>
-      <p class="lead">Chatbots, web apps, ML models and Python tools. Try them before you hire.</p>
+      <p class="hero__kicker"><b>{% site_text 'home.kicker_label' 'Software & AI' %}</b> {% site_text 'home.kicker_text' 'Working tools for small businesses and startups' %}</p>
+      <h1 id="hero-title" class="display">{% site_text 'home.hero_title' 'AI assistants, MVPs and machine learning models.' %} <span class="soft">{% site_text 'home.hero_subtitle' 'Built around one business problem.' %}</span></h1>
+      <p class="lead">{% site_text 'home.hero_lead' 'Chatbots, web apps, ML models and Python tools. Try them before you hire.' %}</p>
       <div class="hero__cta">
         {% if IS_FIVERR %}
           <a href="{{ FIVERR_URL|utm:'home-hero' }}" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Message us on Fiverr {% include "components/icon.html" with name="arrow" %}</a>
@@ -88,8 +88,8 @@
     <div class="section-head section-head--row">
       <div>
         <p class="eyebrow">Services</p>
-        <h2 id="problems-title">Problems we fix</h2>
-        <p class="lead mt-4">Pick the problem that sounds like yours. Each page shows how the fix works, the related projects, and what to expect.</p>
+        <h2 id="problems-title">{% site_text 'home.services_title' 'Problems we fix' %}</h2>
+        <p class="lead mt-4">{% site_text 'home.services_lead' 'Pick the problem that sounds like yours. Each page shows how the fix works, the related projects, and what to expect.' %}</p>
       </div>
       <a href="{% url 'solutions_hub' %}" class="link-arrow">Compare all services {% include "components/icon.html" with name="arrow" %}</a>
     </div>
@@ -117,8 +117,8 @@
     <div class="section-head section-head--row">
       <div>
         <p class="eyebrow">Projects</p>
-        <h2 id="try-title">Try it before you hire</h2>
-        <p class="lead mt-4">Each project solves one business problem. Click one and try it right now.</p>
+        <h2 id="try-title">{% site_text 'home.projects_title' 'Try it before you hire' %}</h2>
+        <p class="lead mt-4">{% site_text 'home.projects_lead' 'Each project solves one business problem. Click one and try it right now.' %}</p>
       </div>
       <a href="{% url 'projects_hub' %}" class="link-arrow">All projects {% include "components/icon.html" with name="arrow" %}</a>
     </div>
@@ -134,7 +134,7 @@
     <div class="section-head section-head--row">
       <div>
         <p class="eyebrow">Process</p>
-        <h2 id="process-title">How a project works</h2>
+        <h2 id="process-title">{% site_text 'home.process_title' 'How a project works' %}</h2>
       </div>
       <a href="{% url 'process' %}" class="link-arrow">The full process {% include "components/icon.html" with name="arrow" %}</a>
     </div>

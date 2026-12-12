@@ -1,12 +1,13 @@
 {% comment %}Delivered client projects showcase. Expects client_projects, optional panel=True, and optional show_all_link=True.{% endcomment %}
+{% load site_tags %}
 {% if client_projects %}
 <section class="section{% if panel %} section--panel{% else %} section--rule{% endif %}" aria-labelledby="client-work-title">
   <div class="wrap">
     <div class="section-head{% if show_all_link %} section-head--row{% endif %}">
       <div>
         <p class="eyebrow">Client work</p>
-        <h2 id="client-work-title">Delivered for our clients</h2>
-        <p class="lead mt-4">Live web applications built and shipped by {{ STUDIO_NAME }}.</p>
+        <h2 id="client-work-title">{% site_text 'projects.client_title' 'Delivered for our clients' %}</h2>
+        <p class="lead mt-4">{% site_text 'projects.client_lead' 'Live web applications built and shipped by HaggLab.' %}</p>
       </div>
       {% if show_all_link %}
         <a href="{% url 'projects_hub' %}#client-work-title" class="link-arrow">All projects {% include "components/icon.html" with name="arrow" %}</a>
