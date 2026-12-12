@@ -1,0 +1,46 @@
+{% comment %}Delivered client projects showcase. Expects client_projects, optional panel=True, and optional show_all_link=True.{% endcomment %}
+{% if client_projects %}
+<section class="section{% if panel %} section--panel{% else %} section--rule{% endif %}" aria-labelledby="client-work-title">
+  <div class="wrap">
+    <div class="section-head{% if show_all_link %} section-head--row{% endif %}">
+      <div>
+        <p class="eyebrow">Client work</p>
+        <h2 id="client-work-title">Delivered for our clients</h2>
+        <p class="lead mt-4">Live web applications built and shipped by {{ STUDIO_NAME }}.</p>
+      </div>
+      {% if show_all_link %}
+        <a href="{% url 'projects_hub' %}#client-work-title" class="link-arrow">All projects {% include "components/icon.html" with name="arrow" %}</a>
+      {% endif %}
+    </div>
+    <div class="grid-2">
+      {% for cp in client_projects %}
+        <article class="c-card{% if not panel %} c-card--panel{% endif %}">
+          <div class="c-card__meta">
+            <span class="proof__kind">{{ cp.kind }}</span>
+            <span class="p-card__delivered">Delivered</span>
+          </div>
+          <h3 class="c-card__title">
+            {% if cp.live_url %}
+              <a href="{{ cp.live_url }}" target="_blank" rel="noopener noreferrer">{{ cp.name }}</a>
+            {% else %}
+              {{ cp.name }}
+            {% endif %}
+          </h3>
+          <p class="c-card__summary">{{ cp.summary }}</p>
+          <p class="c-card__desc">{{ cp.description }}</p>
+          {% if cp.stack_list %}
+            <div class="tag-list mt-4">
+              {% for tech in cp.stack_list %}<span class="tag">{{ tech }}</span>{% endfor %}
+            </div>
+          {% endif %}
+          {% if cp.live_url %}
+            <div class="c-card__foot">
+              <a class="btn btn-secondary btn-sm" href="{{ cp.live_url }}" target="_blank" rel="noopener noreferrer">Visit live site {% include "components/icon.html" with name="external" %}</a>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

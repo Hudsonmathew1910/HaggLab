@@ -100,6 +100,8 @@
   </div>
 </section>
 
+{% include "components/client_projects.html" with client_projects=client_projects %}
+
 <!-- How we work / what we don't do -->
 <section class="section section--panel" aria-label="How we work">
   <div class="wrap grid-2">
@@ -119,7 +121,6 @@
       <ul class="cross-list mt-6">
         <li>{% include "components/icon.html" with name="cross" %}<span>Mobile apps</span></li>
         <li>{% include "components/icon.html" with name="cross" %}<span>Phone-call bots</span></li>
-        <li>{% include "components/icon.html" with name="cross" %}<span>Online payment systems</span></li>
         <li>{% include "components/icon.html" with name="cross" %}<span>WordPress and Shopify work</span></li>
       </ul>
     </div>

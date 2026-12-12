@@ -53,4 +53,11 @@ Adding AI to existing applications with multi-model fallback, rate limits, autom
 
 ## Scope
 
-HaggLab does not build mobile apps, phone-call bots, online payment systems, WordPress or Shopify sites, or Ruby on Rails applications.
+HaggLab does not build mobile apps, phone-call bots, WordPress or Shopify sites, or Ruby on Rails applications. (Razorpay checkout is offered for full-stack web apps.)
+
+## Delivered Client Projects
+
+Managed in the admin under `Content > Client projects` (`ClientProject`, seeded by migration `0022` and `seed_content`) and shown on `/projects/` and `/about/`:
+
+- **Berrys** ([live site](https://berrystores.in) · [GitHub](https://github.com/Hudsonmathew1910/Berrys)): Online children's clothing storefront with customer accounts, order tracking, and a private staff dashboard (Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM, Razorpay).
+- **Nedivut** ([live site](https://nedivut-nine.vercel.app) · [GitHub](https://github.com/Hudsonmathew1910/Nedivut)): Public website for Nedivut Charitable Trust, Coimbatore, with enquiries, education-support requests (private uploads), donations with PDF receipts, and approved impact metrics (Next.js, TypeScript, Tailwind CSS, Supabase, Razorpay, Resend).

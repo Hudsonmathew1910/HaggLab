@@ -1,0 +1,219 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin %}
+{% get_jazzmin_settings request as jazzmin_settings %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %} {% trans 'Studio Dashboard' %} {% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item">{% trans 'Studio Dashboard' %}</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+    {% get_side_menu using="app_list" as dashboard_list %}
+    {% if dashboard_list %}
+        {% widthratio dashboard_list|length 2 1 as middle %}
+    {% endif %}
+
+    <div class="col-12">
+        <div class="hl-hero">
+            <div>
+                <p class="hl-hero__eyebrow">HaggLab Control Panel</p>
+                <h2 class="hl-hero__title">Manage website content, projects, and inquiries</h2>
+                <p class="hl-hero__sub">Changes saved here update the live site and Haggi immediately.</p>
+            </div>
+            <div class="hl-actions">
+                <a href="{% url 'admin:content_app_clientproject_add' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Client Project
+                </a>
+                <a href="{% url 'admin:content_app_project_add' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Demo Project
+                </a>
+                <a href="{% url 'admin:content_app_solution_add' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Service
+                </a>
+                <a href="{% url 'admin:content_app_sitesetting_changelist' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-sliders-h me-1"></i> HaggLab Details
+                </a>
+                <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-external-link-alt me-1"></i> Live Site
+                </a>
+            </div>
+        </div>
+
+        {% if studio_stats %}
+            <div class="hl-stats">
+                <a class="hl-stat" href="{% url 'admin:content_app_clientproject_changelist' %}">
+                    <span class="hl-stat__label">Client projects</span>
+                    <span class="hl-stat__val">{{ studio_stats.client_projects_live }}</span>
+                    <span class="hl-stat__meta">{{ studio_stats.client_projects_total }} total in DB</span>
+                </a>
+                <a class="hl-stat" href="{% url 'admin:content_app_project_changelist' %}">
+                    <span class="hl-stat__label">Try-it demos</span>
+                    <span class="hl-stat__val">{{ studio_stats.demo_projects_live }}</span>
+                    <span class="hl-stat__meta">{{ studio_stats.demo_projects_total }} total projects</span>
+                </a>
+                <a class="hl-stat" href="{% url 'admin:content_app_solution_changelist' %}">
+                    <span class="hl-stat__label">Services</span>
+                    <span class="hl-stat__val">{{ studio_stats.services_live }}</span>
+                    <span class="hl-stat__meta">{{ studio_stats.gigs_active }} Fiverr gigs active</span>
+                </a>
+                <a class="hl-stat" href="{% url 'admin:content_app_product_changelist' %}">
+                    <span class="hl-stat__label">Products &amp; FAQs</span>
+                    <span class="hl-stat__val">{{ studio_stats.products_live }}</span>
+                    <span class="hl-stat__meta">{{ studio_stats.faqs_live }} FAQs published</span>
+                </a>
+                <a class="hl-stat" href="{% url 'admin:leads_inquiry_changelist' %}">
+                    <span class="hl-stat__label">Inquiries</span>
+                    <span class="hl-stat__val">{{ studio_stats.inquiries_total }}</span>
+                    <span class="hl-stat__meta">Lead messages received</span>
+                </a>
+                <a class="hl-stat" href="{% url 'admin:content_app_sitesetting_changelist' %}">
+                    <span class="hl-stat__label">Site settings</span>
+                    <span class="hl-stat__val">{{ studio_stats.settings_count }}</span>
+                    <span class="hl-stat__meta">Links, switches &amp; terms</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-9 col-12">
+        {% if recent_inquiries %}
+            <div class="card mb-3">
+                <div class="card-header hl-card-head">
+                    <h5 class="m-0">Recent Inquiries</h5>
+                    <a href="{% url 'admin:leads_inquiry_changelist' %}" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+                <div class="card-body p-0 hl-table-wrap">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Service</th>
+                                <th>Timeline</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inq in recent_inquiries %}
+                                <tr>
+                                    <td><a href="{% url 'admin:leads_inquiry_change' inq.pk %}">{{ inq.name }}</a></td>
+                                    <td>{{ inq.get_service_display }}</td>
+                                    <td>{{ inq.get_timeline_display }}</td>
+                                    <td>{{ inq.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-6 col-sm-12">
+                {% for app in dashboard_list %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="m-0">{{ app.name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                {% for model in app.models %}
+                                    <tr>
+                                        <td>
+                                            {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group float-end">
+                                                {% if model.add_url %}
+                                                    <a href="{{ model.add_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
+                                                {% endif %}
+                                                {% if model.url %}
+                                                    {% if model.view_only %}
+                                                        <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} viewlink">{% trans 'View' %}</a>
+                                                    {% else %}
+                                                        <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} changelink">{% if model.custom %}{% trans 'Go' %}{% else %}{% trans 'Change' %}{% endif %}</a>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if forloop.counter == middle|add:"0" %}
+                    </div>
+                    <div class="col-md-6 col-sm-12">
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-12">
+        <div class="card mb-3" id="recent-actions-module">
+            <div class="card-header">
+                <h5 class="m-0">{% trans 'Recent actions' %}</h5>
+            </div>
+            <div class="card-body p-0">
+                {% load log %}
+                {% get_admin_log 6 as admin_log for_user user %}
+                {% if not admin_log %}
+                    <p class="p-3 m-0 text-muted">{% trans 'None available' %}</p>
+                {% else %}
+                    <ul class="hl-activity">
+                        {% for entry in admin_log %}
+                            <li class="hl-activity__item">
+                                <span class="hl-activity__icon" aria-hidden="true">
+                                    {% if entry.is_change %}
+                                        <i class="fas fa-edit"></i>
+                                    {% elif entry.is_deletion %}
+                                        <i class="fas fa-trash"></i>
+                                    {% else %}
+                                        <i class="fas fa-plus"></i>
+                                    {% endif %}
+                                </span>
+                                <div>
+                                    <div class="hl-activity__title">
+                                        {% if entry.is_deletion or not entry.get_admin_url %}
+                                            {{ entry.object_repr }}
+                                        {% else %}
+                                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                        {% endif %}
+                                    </div>
+                                    <div class="hl-activity__meta">
+                                        {% if entry.model %}{{ entry.model|capfirst }} · {% endif %}
+                                        {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}
+                                    </div>
+                                    {% if not entry.is_deletion %}
+                                        <div class="hl-activity__msg">
+                                            {% if entry.is_addition %}
+                                                {{ entry }}
+                                            {% else %}
+                                                <ul class="hl-log-list">
+                                                    {% action_message_to_list entry as action_message_list %}
+                                                    {% for action_message in action_message_list %}
+                                                        <li>{{ action_message.msg|style_bold_first_word }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
