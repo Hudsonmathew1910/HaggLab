@@ -1,6 +1,6 @@
 from django.test import override_settings
 from django.test import TestCase
-from apps.content.models import Solution, Project, FAQ, SiteSetting, ClientProject
+from apps.content.models import Solution, Project, FAQ, SiteSetting, ClientProject, WebsiteText
 
 class ContentModelsTest(TestCase):
     def setUp(self):
@@ -92,3 +92,39 @@ class GigDetailsSyncTest(TestCase):
             SiteSetting.objects.get(key='fiverr_profile_url').value,
             'https://www.fiverr.com/hudson_mathew_j',
         )
+
+
+@override_settings(STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                            'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+class WebsiteTextTest(TestCase):
+    def test_seeded_website_texts_render_and_live_edits_appear_immediately(self):
+        from django.urls import reverse
+        wt = WebsiteText.objects.get(key='home.hero_lead')
+        self.assertContains(self.client.get(reverse('home')), wt.text)
+
+        wt.text = 'Custom edited hero lead for testing.'
+        wt.save()
+        home_res = self.client.get(reverse('home'))
+        self.assertContains(home_res, 'Custom edited hero lead for testing.')
+
+        wt.text = ''
+        wt.save()
+        self.assertContains(self.client.get(reverse('home')), wt.default_text)
+
+    def test_missing_key_uses_fallback_default(self):
+        from apps.content.website_texts import get_text
+        self.assertEqual(get_text('nonexistent.key', 'Fallback text'), 'Fallback text')
+
+    def test_admin_can_list_and_reset_website_texts(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        admin_user = get_user_model().objects.create_superuser('editor', 'editor@example.com', 'pw-12345-long')
+        self.client.force_login(admin_user)
+        wt = WebsiteText.objects.get(key='faq.lead')
+        wt.text = 'Temporary FAQ subtitle.'
+        wt.save()
+        changelist = reverse('admin:content_app_websitetext_changelist')
+        self.assertContains(self.client.get(changelist), 'Temporary FAQ subtitle.')
+        self.client.post(changelist, {'action': 'reset_to_default', '_selected_action': [str(wt.pk)]})
+        wt.refresh_from_db()
+        self.assertEqual(wt.text, wt.default_text)

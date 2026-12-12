@@ -2,11 +2,11 @@
 from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 
-from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution
+from apps.content.models import ClientProject, FAQ, FiverrGig, Product, Project, SiteSetting, Solution, WebsiteText
 
 from . import knowledge
 
-WATCHED = (Solution, Project, ClientProject, FAQ, FiverrGig, SiteSetting, Product)
+WATCHED = (Solution, Project, ClientProject, FAQ, FiverrGig, SiteSetting, Product, WebsiteText)
 
 
 @receiver(post_save)

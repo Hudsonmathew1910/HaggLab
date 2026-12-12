@@ -287,6 +287,7 @@ JAZZMIN_SETTINGS = {
         "content_app.FAQ": "fas fa-question-circle",
         "content_app.FiverrGig": "fas fa-tag",
         "content_app.SiteSetting": "fas fa-sliders-h",
+        "content_app.WebsiteText": "fas fa-font",
         "leads": "fas fa-inbox",
         "leads.Inquiry": "fas fa-envelope-open-text",
         "analytics_app": "fas fa-chart-line",

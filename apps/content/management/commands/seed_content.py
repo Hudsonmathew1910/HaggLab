@@ -1,7 +1,8 @@
 from django.core.management.base import BaseCommand
-from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig, ClientProject
+from apps.content.models import Solution, Project, FAQ, SiteSetting, FiverrGig, ClientProject, WebsiteText
 from apps.content import gig_details
 from apps.content.project_fit import PROJECT_FIT
+from apps.content.website_texts import seed_website_texts, clear_text_cache
 
 class Command(BaseCommand):
     help = ('Seed solutions, projects, FAQs and site settings from Content.md. '
@@ -480,5 +481,9 @@ class Command(BaseCommand):
         ]
         for cp in client_projects:
             save(ClientProject, {'slug': cp['slug']}, cp)
+
+        self.stdout.write("Seeding WebsiteTexts...")
+        seed_website_texts(WebsiteText, overwrite=reset)
+        clear_text_cache()
 
         self.stdout.write(self.style.SUCCESS("Database seeded successfully with verified Content.md entries."))

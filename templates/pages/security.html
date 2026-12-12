@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load site_tags static %}
 
 {% block title %}Security and data | {{ STUDIO_NAME }}{% endblock %}
 {% block meta_description %}How we handle uploads, keys and your data.{% endblock %}
@@ -12,14 +12,14 @@
   <div class="wrap page-head__grid">
     <div>
       <p class="eyebrow">Security</p>
-      <h1>Security and data</h1>
-      <p class="lead">How we handle uploads, keys and your data. Each point below describes how the system works, not a promise that nothing can go wrong.</p>
+      <h1>{% site_text 'security.title' 'Security and data' %}</h1>
+      <p class="lead">{% site_text 'security.lead' 'How we handle uploads, keys and your data. Each point below describes how the system works, not a promise that nothing can go wrong.' %}</p>
     </div>
     <div class="page-head__side">
       <img class="art art--head" src="{% static 'img/hagglab/security-data.svg' %}" alt="" width="480" height="300" decoding="async">
       <div class="page-head__aside">
       <strong>Known limits</strong>
-      AI tools can be wrong. We test them and show where they fail.
+      {% site_text 'security.known_limits' 'AI tools can be wrong. We test them and show where they fail.' %}
     </div>
     </div>
   </div>

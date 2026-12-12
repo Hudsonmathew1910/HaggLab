@@ -1,9 +1,11 @@
 {% load site_tags %}
 <section class="section section--ink" aria-labelledby="final-cta-title">
   <div class="wrap final-cta">
-    <h2 id="final-cta-title">{{ title|default:"Tell us the problem. We’ll tell you if we can fix it." }}</h2>
+    {% site_text 'global.cta_title' 'Tell us the problem. We’ll tell you if we can fix it.' as cta_default_title %}
+    {% site_text 'global.cta_text' 'One short message and one starting number is enough to begin. We reply with what is possible and what is not.' as cta_default_text %}
+    <h2 id="final-cta-title">{{ title|default:cta_default_title }}</h2>
     <div class="final-cta__side">
-      <p>{{ text|default:"One short message and one starting number is enough to begin. We reply with what is possible and what is not." }}</p>
+      <p>{{ text|default:cta_default_text }}</p>
       <div class="btn-row">
         {% if IS_FIVERR %}
           <a href="{{ FIVERR_URL|utm:'final-cta' }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Message us on Fiverr</a>
