@@ -78,7 +78,8 @@
       {% if product.link %}<a class="card card--panel product-card" href="{{ product.link }}" target="_blank" rel="noopener noreferrer">{% else %}<div class="card card--panel product-card">{% endif %}
         <span class="proof__kind">{{ product.kind }}</span>
         <h3 class="proof__name">{{ product.name }}{% if product.link %} {% include "components/icon.html" with name="external" %}{% endif %}</h3>
-        <p>{{ product.desc }}</p>
+        <p class="c-card__summary mt-2">{{ product.pitch }}</p>
+        <p class="mt-2">{{ product.desc }}</p>
       {% if product.link %}</a>{% else %}</div>{% endif %}
       {% if product.features %}
         <p class="mt-6 muted">The features and apps inside {{ product.name }}:</p>
