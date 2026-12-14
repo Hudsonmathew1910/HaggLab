@@ -13,6 +13,7 @@
   <summary>Paste your own page text instead</summary>
   <div class="field mt-3">
     <label for="try-page">Page text</label>
+    <p class="try__note mt-2">{% include "components/icon.html" with name="info" %}Please don’t enter passwords, personal data, or confidential information.</p>
     <textarea id="try-page" name="page_text" rows="7" maxlength="12000" placeholder="Paste the text of a web page here"></textarea>
     <p class="hint">Up to 12,000 characters. Pasted text is used instead of the sample page.</p>
   </div>

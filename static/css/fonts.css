@@ -5,8 +5,8 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/static/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2-variations'),
-       url('/static/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+  src: url('../fonts/instrument-sans-latin-wght-normal.woff2') format('woff2-variations'),
+       url('../fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -14,6 +14,6 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/static/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'),
-       url('/static/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  src: url('../fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'),
+       url('../fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
 }

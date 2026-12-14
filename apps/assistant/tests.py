@@ -74,11 +74,15 @@ class AnswerTest(TestCase):
         self.assertEqual(len(out['links']), 1)  # a link that is not in the knowledge is not offered
 
     def test_fiverr_visitors_are_kept_on_fiverr(self):
-        with mock.patch.object(hero_client, 'chat', return_value='Message us on Fiverr.') as chat:
-            assistant.answer('How do I order?', [], is_fiverr=True)
+        reply = 'Order on [Start](/start/) or [Chatbot](/start/?service=ai_chatbots).'
+        with mock.patch.object(hero_client, 'chat', return_value=reply) as chat:
+            out = assistant.answer('How do I order?', [], is_fiverr=True)
         system = chat.call_args[0][0][0]['content']
         self.assertIn('came from Fiverr', system)
         self.assertNotIn('point to the Start a project form', system)
+        self.assertNotIn('/start/', system)
+        self.assertNotIn('/start/', out['text'])
+        self.assertEqual([l['url'] for l in out['links']], ['/hire/'])
 
     def test_page_steers_follow_up_questions(self):
         with mock.patch.object(hero_client, 'chat', return_value='ok') as chat:

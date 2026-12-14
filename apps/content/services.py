@@ -6,25 +6,25 @@ Keyed by Solution slug. The long copy (headline, problem, steps) stays in the So
 SERVICES = {
     'ai-chatbots-rag-assistants': {
         'name': 'AI chatbots and RAG assistants',
-        'desc': 'Website chatbots, document Q&A over PDFs, CSV and Excel, tool calling, and multi-model fallback.',
+        'desc': 'Website chatbots and document Q&A over your PDFs, spreadsheets and help docs, with clear source links.',
         'icon': 'chat',
         'art': 'service-ai-chatbots',
     },
     'full-stack-web-apps': {
         'name': 'Full stack web app',
-        'desc': 'Web apps with login, user roles, admin dashboards, and Razorpay checkout.',
+        'desc': 'Web apps with login, user roles, admin dashboards, and online checkout.',
         'icon': 'layers',
         'art': 'service-saas-mvp',
     },
     'nlp-machine-learning-models': {
         'name': 'NLP and ML models',
-        'desc': 'Text classification, demand forecasts, baseline comparisons, and FastAPI endpoints.',
+        'desc': 'Sort messages, spot trends and forecast demand from your business data, with clear accuracy checks.',
         'icon': 'chart',
         'art': 'service-nlp-ml',
     },
     'python-programs-automation': {
         'name': 'Python programs, scripts and desktop apps',
-        'desc': 'Python automation scripts, Excel/CSV reports with charts, and Windows desktop tools.',
+        'desc': 'Automate repeat spreadsheet and file work, build chart reports, and create Windows desktop tools.',
         'icon': 'repeat',
         'art': 'service-python-automation',
     },

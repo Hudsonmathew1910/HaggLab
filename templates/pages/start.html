@@ -13,7 +13,7 @@
     <aside>
       <p class="eyebrow">Start a project</p>
       <h1>{% site_text 'start.title' 'Tell us the problem' %}</h1>
-      <p class="lead mt-4">{% site_text 'start.lead_prefix' 'It takes two minutes. We read every message' %}{% if SITE.reply_time %} and reply {{ SITE.reply_time }}{% endif %}.</p>
+      <p class="lead mt-4">{% site_text 'start.lead_prefix' 'Tell us what you need built. We read every message' %}{% if SITE.reply_time %} and reply {{ SITE.reply_time }}{% endif %}.</p>
 
       <img class="art art--side mt-6" src="{% static 'img/hagglab/start-project.svg' %}" alt="" width="480" height="300" decoding="async">
       <div class="aside-card mt-6">
@@ -50,25 +50,7 @@
           </div>
         {% endif %}
 
-        <fieldset class="fieldset">
-          <legend>About you</legend>
-          <div class="field-grid field-grid--2">
-            <div class="field{% if form.name.errors %} has-error{% endif %}">
-              <label for="{{ form.name.id_for_label }}">Your name</label>
-              {{ form.name }}
-              {% if form.name.errors %}<span class="err">{{ form.name.errors.0 }}</span>{% endif %}
-            </div>
-            <div class="field{% if form.email.errors %} has-error{% endif %}">
-              <label for="{{ form.email.id_for_label }}">Work email</label>
-              {{ form.email }}
-              {% if form.email.errors %}<span class="err">{{ form.email.errors.0 }}</span>{% endif %}
-            </div>
-          </div>
-          <div class="field mt-5">
-            <label for="{{ form.business.id_for_label }}">Business name or website <span class="opt">(optional)</span></label>
-            {{ form.business }}
-          </div>
-        </fieldset>
+        <p class="small mb-4">All fields are required unless marked optional.</p>
 
         <fieldset class="fieldset">
           <legend>The project</legend>
@@ -89,7 +71,7 @@
                 <option value="">Choose a package</option>
                 {% for o in offers %}
                   <optgroup label="{{ o.name }}" data-service="{{ o.code }}">
-                    {% for p in o.packages %}<option value="{{ p.value }}" data-price="{{ p.price }}"{% if p.value == form.package_choice.value %} selected{% endif %}>{{ p.label }}</option>{% endfor %}
+                    {% for p in o.packages %}<option value="{{ p.value }}" data-price="{{ p.price }}"{% if p.value == form.package_choice.value %} selected{% endif %} data-tier="{{ p.tier }}" data-days="{{ p.days }}" data-revisions="{{ p.revisions }}">{{ p.label }}</option>{% endfor %}
                   </optgroup>
                 {% endfor %}
               </select>
@@ -107,7 +89,7 @@
               {% for o in offers %}
                 <div data-service="{{ o.code }}">
                   {% for e in o.extras %}
-                    <label class="check"><input type="checkbox" name="extra_choices" value="{{ e.value }}" data-price="{{ e.price }}"{% if e.value in form.extra_choices.value %} checked{% endif %}> {{ e.label }}</label>
+                    <label class="check" data-tier="{{ e.tier }}"><input type="checkbox" name="extra_choices" value="{{ e.value }}" data-price="{{ e.price }}" data-tier="{{ e.tier }}" data-days="{{ e.days }}" data-fast-days="{{ e.fast_days }}" data-revisions="{{ e.extra_revisions }}"{% if e.value in form.extra_choices.value %} checked{% endif %}> {{ e.label }}</label>
                   {% endfor %}
                 </div>
               {% endfor %}
@@ -158,15 +140,35 @@
                 {% if form.timeline.errors %}<span class="err">{{ form.timeline.errors.0 }}</span>{% endif %}
               </div>
             </div>
-            <div class="field-grid field-grid--2">
-              <div class="field" data-custom-only>
-                <label for="{{ form.budget_band.id_for_label }}">Budget <span class="opt">(optional)</span></label>
-                {{ form.budget_band }}
-              </div>
-              <div class="field">
-                <label for="{{ form.source.id_for_label }}">How did you find us? <span class="opt">(optional)</span></label>
-                {{ form.source }}
-              </div>
+            <div class="field" data-custom-only>
+              <label for="{{ form.budget_band.id_for_label }}">Budget <span class="opt">(optional)</span></label>
+              {{ form.budget_band }}
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>About you</legend>
+          <div class="field-grid field-grid--2">
+            <div class="field{% if form.name.errors %} has-error{% endif %}">
+              <label for="{{ form.name.id_for_label }}">Your name</label>
+              {{ form.name }}
+              {% if form.name.errors %}<span class="err">{{ form.name.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="field{% if form.email.errors %} has-error{% endif %}">
+              <label for="{{ form.email.id_for_label }}">Work email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<span class="err">{{ form.email.errors.0 }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="field-grid field-grid--2 mt-5">
+            <div class="field">
+              <label for="{{ form.business.id_for_label }}">Business name or website <span class="opt">(optional)</span></label>
+              {{ form.business }}
+            </div>
+            <div class="field">
+              <label for="{{ form.source.id_for_label }}">How did you find us? <span class="opt">(optional)</span></label>
+              {{ form.source }}
             </div>
           </div>
         </fieldset>
@@ -186,7 +188,6 @@
 
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">Send project details {% include "components/icon.html" with name="arrow" %}</button>
-          <span class="small">All fields are required unless marked optional.</span>
         </div>
       </form>
     </div>

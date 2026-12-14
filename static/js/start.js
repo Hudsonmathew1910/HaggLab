@@ -17,6 +17,26 @@
   var total = document.querySelector('[data-pkg-total]');
   var rate = parseFloat(total ? total.getAttribute('data-rate') : '') || 0;
 
+  function filterExtras() {
+    var code = service.value;
+    var picked = select.options[select.selectedIndex];
+    var tier = (picked && select.value) ? (picked.getAttribute('data-tier') || '') : '';
+    var anyVisible = false;
+    extraGroups.forEach(function (g) {
+      var groupOn = g.getAttribute('data-service') === code;
+      g.hidden = !groupOn;
+      [].forEach.call(g.querySelectorAll('label.check'), function (label) {
+        var extraTier = label.getAttribute('data-tier') || '';
+        var cb = label.querySelector('input');
+        var show = groupOn && (!extraTier || (!!tier && extraTier === tier));
+        label.hidden = !show;
+        if (!show && cb) cb.checked = false;
+        if (show) anyVisible = true;
+      });
+    });
+    extrasField.hidden = !anyVisible;
+  }
+
   function showTotal() {
     var picked = select.options[select.selectedIndex];
     var on = !!select.value && !pkgField.hidden;
@@ -24,16 +44,28 @@
     total.hidden = !on;
     if (!on) return;
     var sum = parseFloat(picked.getAttribute('data-price')) || 0;
+    var days = parseInt(picked.getAttribute('data-days'), 10) || 0;
+    var revs = parseInt(picked.getAttribute('data-revisions'), 10) || 0;
+    var extraDays = 0;
     [].forEach.call(extrasField.querySelectorAll('input:checked'), function (i) {
       sum += parseFloat(i.getAttribute('data-price')) || 0;
+      var fastDays = parseInt(i.getAttribute('data-fast-days'), 10) || 0;
+      if (fastDays > 0) days = fastDays;
+      extraDays += parseInt(i.getAttribute('data-days'), 10) || 0;
+      revs += parseInt(i.getAttribute('data-revisions'), 10) || 0;
     });
-    var text = 'Total: $' + sum;
-    if (rate) text += ' \u2248 \u20b9' + (Math.floor(sum * rate / 100 + 0.5) * 100).toLocaleString('en-US');
-    total.textContent = text + '. Delivery time comes from the package and any faster-delivery extra.';
+    days += extraDays;
+    var priceText = 'Total: $' + sum;
+    if (rate) priceText += ' \u2248 \u20b9' + (Math.floor(sum * rate / 100 + 0.5) * 100).toLocaleString('en-US');
+    var parts = [priceText];
+    if (days > 0) parts.push(days + ' day' + (days === 1 ? '' : 's') + ' delivery');
+    if (revs > 0) parts.push(revs + ' revision' + (revs === 1 ? '' : 's'));
+    total.textContent = parts.join(' \u00b7 ');
   }
 
   function showDetails() {
     details.forEach(function (d) { d.hidden = d.getAttribute('data-pkg') !== select.value; });
+    filterExtras();
     showTotal();
   }
 
@@ -63,10 +95,6 @@
     // When and budget: only for a custom project, or a service with no packages
     customOnly.forEach(function (f) { f.hidden = !(code && !keep); });
 
-    extrasField.hidden = !showGroups(extraGroups, code);
-    extraGroups.forEach(function (g) {
-      if (g.hidden) [].forEach.call(g.querySelectorAll('input'), function (i) { i.checked = false; });
-    });
     if (asksField) asksField.hidden = !showGroups(askGroups, code);
     showDetails();
   }

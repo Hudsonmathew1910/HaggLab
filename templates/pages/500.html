@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Something went wrong | HaggLab</title>
-  <link rel="icon" type="image/svg+xml" href="/static/img/v2/favicon.svg">
-  <link rel="stylesheet" href="/static/css/tokens.css">
-  <link rel="stylesheet" href="/static/css/site.css">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/v2/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
   {% comment %}Standalone on purpose: no base template and no database queries, so it still renders when the database is down.{% endcomment %}

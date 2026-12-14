@@ -8,6 +8,7 @@ Admin:
                          or service shows a Fiverr button only if it has its own gig.
                          "off": hide Fiverr everywhere.  "on": show the general Fiverr links even without gigs.
 """
+from apps.content.cache import cached_catalog
 from apps.content.models import FiverrGig, SiteSetting
 
 # FAQ answers to use while Fiverr is off; other FAQs that mention Fiverr are hidden
@@ -18,17 +19,22 @@ ANSWERS_WITHOUT_FIVERR = {
 
 
 def _settings(prefix='fiverr_'):
-    return {key: value.strip() for key, value in
-            SiteSetting.objects.filter(key__startswith=prefix).values_list('key', 'value') if value.strip()}
+    return cached_catalog(
+        f'fiverr_settings:{prefix}',
+        lambda: {key: value.strip() for key, value in
+                 SiteSetting.objects.filter(key__startswith=prefix).values_list('key', 'value') if value.strip()},
+    )
 
 
 def gig_links():
     """{project_slug: gig url} for every project covered by an active gig (the first gig wins)."""
-    links = {}
-    for gig in FiverrGig.objects.filter(active=True).prefetch_related('projects').order_by('order', 'id'):
-        for project in gig.projects.all():
-            links.setdefault(project.slug, gig.url)
-    return links
+    def _build():
+        links = {}
+        for gig in FiverrGig.objects.filter(active=True).prefetch_related('projects').order_by('order', 'id'):
+            for project in gig.projects.all():
+                links.setdefault(project.slug, gig.url)
+        return links
+    return cached_catalog('fiverr_gig_links', _build)
 
 
 def fiverr_mode():
@@ -51,8 +57,12 @@ def fiverr_contact_url():
     settings = _settings()
     if settings.get('fiverr_profile_url'):
         return settings['fiverr_profile_url']
-    first = FiverrGig.objects.filter(active=True).order_by('order', 'id').first()
-    return first.url if first else 'https://www.fiverr.com/'
+    first_url = cached_catalog(
+        'fiverr_first_gig_url',
+        lambda: (FiverrGig.objects.filter(active=True).order_by('order', 'id')
+                 .values_list('url', flat=True).first() or ''),
+    )
+    return first_url or 'https://www.fiverr.com/'
 
 
 def faqs_for_site(faqs):

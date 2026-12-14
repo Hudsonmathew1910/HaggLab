@@ -1,5 +1,6 @@
 from django.conf import settings
 
+from apps.content.cache import cached_catalog
 from apps.content.models import SiteSetting, Solution, Project
 from apps.core.fiverr import fiverr_contact_url, fiverr_enabled
 
@@ -16,12 +17,16 @@ def studio_context(request):
     """
     fiverr_on = fiverr_enabled()
     is_fiverr = fiverr_on and (getattr(request, 'is_fiverr', False) or request.session.get('is_fiverr', False))
+    preview = int(bool(getattr(settings, 'PREVIEW_UNFINISHED_PROJECTS', False)))
 
-    site = {
-        key: value.strip()
-        for key, value in SiteSetting.objects.exclude(value='').values_list('key', 'value')
-        if value.strip()
-    }
+    site = cached_catalog(
+        'site_settings_nonempty',
+        lambda: {
+            key: value.strip()
+            for key, value in SiteSetting.objects.exclude(value='').values_list('key', 'value')
+            if value.strip()
+        },
+    )
 
     return {
         'STUDIO_NAME': getattr(settings, 'STUDIO_NAME', 'HaggLab'),
@@ -38,6 +43,6 @@ def studio_context(request):
         # Fiverr profile link from the admin; falls back to Fiverr's home page until it is set
         'FIVERR_URL': fiverr_contact_url() if fiverr_on else FIVERR_FALLBACK_URL,
         # Navigation and footer lists come from the content models, never hard-coded
-        'NAV_SOLUTIONS': Solution.objects.filter(published=True).order_by('order'),
-        'NAV_PROJECTS': Project.objects.public().order_by('order'),
+        'NAV_SOLUTIONS': cached_catalog('nav_solutions', lambda: list(Solution.objects.filter(published=True).order_by('order'))),
+        'NAV_PROJECTS': cached_catalog(f'nav_projects:{preview}', lambda: list(Project.objects.public().order_by('order'))),
     }
