@@ -1,4 +1,4 @@
-{% load site_tags %}<!DOCTYPE html>
+{% load site_tags static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,22 +9,22 @@
   <meta name="theme-color" content="#0C1517">
 
   <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="192x192" href="/static/img/icons/icon-192.png">
-  <link rel="icon" type="image/svg+xml" href="/static/img/v2/favicon.svg">
-  <link rel="apple-touch-icon" href="/static/img/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'img/icons/icon-192.png' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/v2/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icons/icon-192.png' %}">
 
   <meta property="og:site_name" content="{{ STUDIO_NAME }}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
   <meta property="og:title" content="{% block og_title %}{{ STUDIO_NAME }}: AI and data tools for small businesses{% endblock %}">
   <meta property="og:description" content="{% block og_desc %}We build working tools that fix one business problem at a time. Try them before you hire.{% endblock %}">
-  <meta property="og:image" content="{{ SITE_URL }}/static/img/v2/og-default.png">
+  <meta property="og:image" content="{{ SITE_URL }}{% static 'img/v2/og-default.png' %}">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preload" href="/static/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/css/tokens.css">
-  <link rel="stylesheet" href="/static/css/site.css">
-  <script src="/static/js/early.js"></script>
+  <link rel="preload" href="{% static 'fonts/instrument-sans-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/early.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -32,7 +32,7 @@
   <noscript><div class="noscript-note">This page works best with JavaScript on. You can still read everything and use the contact form.</div></noscript>
 
   {% if IS_FIVERR %}
-    <div class="fiverr-bar"><strong>You came from Fiverr.</strong> Chat, orders and payment stay on Fiverr, so your order stays protected. <a href="{{ request.path }}?ref=site">Not from Fiverr? See the full site</a></div>
+    <div class="fiverr-bar"><strong>You came from Fiverr.</strong> Chat, orders and payment stay on Fiverr, so your order stays protected.</div>
   {% endif %}
 
   {% with current=request.resolver_match.url_name %}
@@ -199,9 +199,9 @@
     </div>
   </footer>
 
-  {% if ASSISTANT_ON %}{% include "components/assistant.html" %}<script src="/static/js/assistant.js" defer></script>{% endif %}
-  <script src="/static/js/site.js" defer></script>
-  <script src="/static/js/analytics.js" defer></script>
+  {% if ASSISTANT_ON %}{% include "components/assistant.html" %}<script src="{% static 'js/assistant.js' %}" defer></script>{% endif %}
+  <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/analytics.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

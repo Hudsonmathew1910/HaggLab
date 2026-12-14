@@ -138,6 +138,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'apps.security.middleware.StrictSecurityHeadersMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',

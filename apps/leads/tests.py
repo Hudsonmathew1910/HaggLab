@@ -38,12 +38,15 @@ class LeadsRoutingTest(TestCase):
         self.assertContains(response, 'Message us on Fiverr')
         self.assertNotContains(response, '<form method="post"')
 
-    def test_fiverr_visitor_can_leave_fiverr_mode(self):
+    def test_fiverr_visitor_cannot_escape_fiverr_mode(self):
         self.client.get(reverse('home') + '?ref=fiverr')
-        self.assertContains(self.client.get(reverse('start_project')), 'Not from Fiverr?')
+        start_res = self.client.get(reverse('start_project'))
+        self.assertNotContains(start_res, 'Not from Fiverr?')
+        self.assertNotContains(self.client.get(reverse('home')), 'Not from Fiverr?')
         response = self.client.get(reverse('start_project') + '?ref=site')
-        self.assertContains(response, 'Send project details')
-        self.assertNotContains(self.client.get(reverse('home')), 'You came from Fiverr')
+        self.assertContains(response, 'Message us on Fiverr')
+        self.assertNotContains(response, 'Send project details')
+        self.assertContains(self.client.get(reverse('home')), 'You came from Fiverr')
 
     def test_found_you_on_fiverr_link_does_not_switch_the_site(self):
         self.assertContains(self.client.get(reverse('start_project') + '?origin=fiverr'), 'Message us on Fiverr')
@@ -411,3 +414,63 @@ class FormLimitsTest(TestCase):
             'name': '<script>alert(1)</script>', 'email': 'not-an-email', 'service': 'not_sure'})
         self.assertNotContains(response, '<script>alert(1)</script>')
         self.assertContains(response, '&lt;script&gt;alert(1)&lt;/script&gt;')
+
+
+@override_settings(TURNSTILE_SECRET_KEY='', TURNSTILE_SITE_KEY='')
+class StartPageReviewFixesTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        from apps.content.models import FiverrGig, Solution
+        self.sol = Solution.objects.create(
+            title='AI chatbots and RAG assistants', slug='ai-chatbots-rag-assistants',
+            headline='h', problem='p', cost_today='c', step1_desc='1', step2_desc='2', step3_desc='3',
+        )
+        self.gig = FiverrGig.objects.create(
+            title='Chatbot gig', url='https://www.fiverr.com/s/testgig',
+            packages=[
+                {'tier': 'Basic', 'title': 'Starter', 'price': 30, 'days': 3, 'revisions': 1, 'desc': 'd', 'included': []},
+                {'tier': 'Standard', 'title': 'Growth', 'price': 75, 'days': 5, 'revisions': 2, 'desc': 'd', 'included': []},
+                {'tier': 'Premium', 'title': 'Scale', 'price': 150, 'days': 7, 'revisions': 3, 'desc': 'd', 'included': []},
+            ],
+            extras=[
+                {'name': 'Extra fast delivery', 'desc': 'Basic package delivered in 2 days instead of 3', 'price': 20, 'days': 2},
+                {'name': 'Extra fast delivery', 'desc': 'Standard package delivered in 4 days instead of 5', 'price': 30, 'days': 4},
+                {'name': 'Extra fast delivery', 'desc': 'Premium package delivered in 6 days instead of 7', 'price': 40, 'days': 6},
+                {'name': 'Additional Revision', 'desc': '1 extra revision', 'price': 15, 'days': 1},
+            ],
+        )
+        self.gig.services.add(self.sol)
+
+    def test_extra_fast_delivery_exposes_tier_and_clean_label(self):
+        from apps.leads.offers import offers
+        offer = next(o for o in offers() if o['code'] == 'ai_chatbots')
+        extras = offer['extras']
+        self.assertEqual([e['tier'] for e in extras], ['Basic', 'Standard', 'Premium', ''])
+        self.assertEqual([e['fast_days'] for e in extras], [2, 4, 6, 0])
+        self.assertEqual(extras[3]['extra_revisions'], 1)
+        self.assertNotIn('+2 days', extras[0]['label'])
+        self.assertIn('Basic package delivered in 2 days instead of 3', extras[0]['label'])
+
+    def test_mismatched_tier_fast_delivery_extra_is_dropped_on_submit(self):
+        response = self.client.post(reverse('start_project'), {
+            'name': 'Alice', 'email': 'alice@example.com', 'service': 'ai_chatbots',
+            'package_choice': 'ai_chatbots|Basic',
+            'extra_choices': ['ai_chatbots|0', 'ai_chatbots|1', 'ai_chatbots|3'],
+            'problem': 'Need a chatbot.', 'data_available': 'none', 'timeline': 'month', 'consent': 'on',
+        })
+        self.assertEqual(response.status_code, 302)
+        inquiry = Inquiry.objects.get()
+        self.assertIn('Basic package delivered in 2 days instead of 3', inquiry.extras)
+        self.assertNotIn('Standard package delivered in 4 days', inquiry.extras)
+        self.assertIn('Additional Revision', inquiry.extras)
+        # 30 (Basic) + 20 (Basic fast) + 15 (Additional Revision) = 65
+        self.assertIn('$65', inquiry.budget_band)
+
+    def test_start_page_order_and_copy(self):
+        body = self.client.get(reverse('start_project')).content.decode()
+        self.assertNotIn('It takes two minutes', body)
+        self.assertLess(body.index('All fields are required unless marked optional.'), body.index('<legend>The project</legend>'))
+        self.assertLess(body.index('<legend>The project</legend>'), body.index('<legend>About you</legend>'))
+        self.assertIn('data-tier="Basic"', body)
+        self.assertIn('data-fast-days="2"', body)
+        self.assertIn('data-revisions="1"', body)

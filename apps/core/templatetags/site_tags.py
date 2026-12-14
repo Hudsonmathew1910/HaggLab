@@ -29,6 +29,8 @@ def service(solution):
 @register.filter
 def public_projects(solution):
     """A solution's projects that visitors may see. Example: {% with projs=s|public_projects %}"""
+    if hasattr(solution, 'prefetched_public_projects'):
+        return solution.prefetched_public_projects
     return solution.projects.public().order_by('order')
 
 

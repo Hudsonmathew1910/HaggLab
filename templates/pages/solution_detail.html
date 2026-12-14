@@ -148,7 +148,7 @@
               <tr>
                 <td>{{ e.name }}{% if e.desc %}<span>{{ e.desc }}</span>{% endif %}</td>
                 <td>+${{ e.price }}{% with r=e.price|inr:SITE.inr_rate %}{% if r %}<span>{{ r }}</span>{% endif %}{% endwith %}</td>
-                <td>{% if e.name == "Faster delivery" %}{{ e.days }} day{{ e.days|pluralize }}{% elif e.days %}+{{ e.days }} day{{ e.days|pluralize }}{% else %}No extra time{% endif %}</td>
+                <td>{% if e.is_fast %}{{ e.days }} day{{ e.days|pluralize }}{% elif e.days %}+{{ e.days }} day{{ e.days|pluralize }}{% else %}No extra time{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>

@@ -2,6 +2,7 @@
 Fiverr gig button labels for each project. The gig links themselves live in the admin under
 Content > Fiverr gigs: one entry per gig, with every project it covers ticked.
 """
+from .cache import cached_catalog
 from .models import FiverrGig
 
 GIGS = {
@@ -21,5 +22,9 @@ GIGS = {
 def gig_for(project):
     """Return {'name', 'button', 'url'} for a project's Fiverr gig. url is '' until set."""
     name, button = GIGS.get(project.slug, (project.title, 'Order on Fiverr'))
-    gig = FiverrGig.objects.filter(active=True, projects=project).order_by('order', 'id').first()
-    return {'name': gig.title if gig else name, 'button': button, 'url': gig.url if gig else ''}
+    gig_info = cached_catalog(
+        f'project_gig:{project.id}',
+        lambda: (FiverrGig.objects.filter(active=True, projects=project)
+                 .order_by('order', 'id').values('title', 'url').first()),
+    )
+    return {'name': gig_info['title'] if gig_info else name, 'button': button, 'url': gig_info['url'] if gig_info else ''}

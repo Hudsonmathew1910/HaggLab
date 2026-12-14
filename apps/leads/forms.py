@@ -32,6 +32,7 @@ class InquiryForm(forms.ModelForm):
         self.extra_labels = {e['value']: e['label'] for o in self.offers for e in o['extras']}
         self.package_prices = {p['value']: p.get('price', 0) for o in self.offers for p in o['packages']}
         self.extra_prices = {e['value']: e.get('price', 0) for o in self.offers for e in o['extras']}
+        self.extra_tiers = {e['value']: e.get('tier', '') for o in self.offers for e in o['extras']}
         self.fields['package_choice'].choices = [('', 'No package yet')] + list(self.package_labels.items())
         self.fields['extra_choices'].choices = list(self.extra_labels.items())
         # Which fields are required depends on the service, so they are checked in clean():
@@ -134,11 +135,16 @@ class InquiryForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        # Packages and extras belong to one service: drop any picked for a different service
+        # Packages and extras belong to one service; tier-specific fast delivery belongs to that tier only
         prefix = f"{cleaned_data.get('service', '')}|"
         if not (cleaned_data.get('package_choice') or '').startswith(prefix):
             cleaned_data['package_choice'] = ''
-        cleaned_data['extra_choices'] = [v for v in cleaned_data.get('extra_choices') or [] if v.startswith(prefix)]
+        chosen_tier = (cleaned_data['package_choice'].split('|', 1)[1]
+                       if '|' in cleaned_data['package_choice'] else '')
+        cleaned_data['extra_choices'] = [
+            v for v in cleaned_data.get('extra_choices') or []
+            if v.startswith(prefix) and (not self.extra_tiers.get(v) or self.extra_tiers[v] == chosen_tier)
+        ]
         service = cleaned_data.get('service', '')
         cleaned_data['answers'] = []
         if service in self.offer_codes:

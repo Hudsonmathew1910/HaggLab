@@ -89,11 +89,18 @@ def page_hint(path):
     return '', ''
 
 
-def knowledge_text(passages, budget=MAX_KNOWLEDGE_CHARS):
+def _scrub_fiverr_urls(text):
+    """Replace direct-form /start/ links with /hire/ so Fiverr visitors stay on Fiverr."""
+    return re.sub(r'/start/(?:\?[^\s)\]]*)?', '/hire/', text or '')
+
+
+def knowledge_text(passages, budget=MAX_KNOWLEDGE_CHARS, is_fiverr=False):
     """The best passages first, until the size budget is used (the first one always fits)."""
     parts, used = [], 0
     for i, p in enumerate(passages, 1):
         part = f'[{i}] {p["title"]} (link: {p["url"]})\n{p["text"]}'
+        if is_fiverr:
+            part = _scrub_fiverr_urls(part)
         if parts and used + len(part) > budget:
             break
         parts.append(part)
@@ -128,22 +135,26 @@ def directory_links():
     return out
 
 
-def links_from(reply, passages):
+def links_from(reply, passages, is_fiverr=False):
     """The pages to show under the answer: the ones the reply links to (if they are real site pages).
     Only when the reply has no link at all is the best-matching passage offered."""
     # Labels: page sections first, then the site directory, then the fixed names (the last one wins)
     allowed = {p['url']: p['title'].split(': ', 1)[-1] for p in passages}
     allowed.update(directory_links())
     allowed.update(FIXED_LINKS)
+    if is_fiverr:
+        allowed = {u: t for u, t in allowed.items() if not u.startswith('/start/')}
     known_text = ' '.join(p['text'] for p in passages)  # links written inside passages, e.g. "Choose it: /start/?..."
     found = re.findall(r'\[([^\]]{1,120})\]\(([^)\s]+)\)', reply)
     used = []
     for label, url in found:
+        if is_fiverr and url.startswith('/start/'):
+            url = '/hire/'
         if url in used:
             continue
         if url in allowed:
             used.append(url)
-        elif url in known_text:
+        elif not (is_fiverr and url.startswith('/start/')) and url in known_text:
             allowed[url] = link_label(url, label)
             used.append(url)
     if not found:
@@ -184,14 +195,15 @@ def answer(message, history, page='', is_fiverr=False):
         passages = [basics] + passages[:TOP_PASSAGES - 1]
 
     studio = getattr(settings, 'STUDIO_NAME', 'HaggLab')
+    raw_directory = knowledge.get_directory() or '(not available)'
     system = SYSTEM.format(
         name=NAME, studio=studio,
         next_step='messaging us on Fiverr (/hire/)' if is_fiverr else 'the Start a project form (/start/)',
         contact_rule=CONTACT_FIVERR if is_fiverr else CONTACT_DIRECT,
         page_note=(page_note + '\n') if page_note else '',
         fixed_links=', '.join(u for u in FIXED_LINKS if not (is_fiverr and u == '/start/')),
-        knowledge=knowledge_text(passages) or '(nothing found for this question)',
-        directory=knowledge.get_directory() or '(not available)',
+        knowledge=knowledge_text(passages, is_fiverr=is_fiverr) or '(nothing found for this question)',
+        directory=_scrub_fiverr_urls(raw_directory) if is_fiverr else raw_directory,
     )
     messages = [{'role': 'system', 'content': system}]
     messages += [{'role': h['role'], 'content': h['content']} for h in history[-HISTORY_TURNS * 2:]
@@ -201,4 +213,6 @@ def answer(message, history, page='', is_fiverr=False):
     reply = clean_reply(hero_client.chat(messages, temperature=0.2))
     if not reply:
         raise hero_client.NotConnected('empty reply')
-    return {'text': reply, 'links': links_from(reply, passages)}
+    if is_fiverr:
+        reply = _scrub_fiverr_urls(reply)
+    return {'text': reply, 'links': links_from(reply, passages, is_fiverr=is_fiverr)}

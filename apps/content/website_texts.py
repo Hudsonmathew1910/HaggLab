@@ -4,11 +4,9 @@ Editable website copy catalog and cached lookup helpers.
 Every entry is seeded into WebsiteText so the owner can modify headings, intros, CTAs, and
 footer copy in the Django admin without touching HTML templates.
 """
-from django.core.cache import cache
 from django.db import DatabaseError
 
-CACHE_KEY = 'content_app:website_texts:v1'
-CACHE_TIMEOUT = 300
+from .cache import bump_catalog_version, cached_catalog
 
 # (key, page, label, default_text)
 WEBSITE_TEXTS = [
@@ -90,7 +88,7 @@ WEBSITE_TEXTS = [
     # Start a project
     ('start.title', 'start', 'Page heading', 'Tell us the problem'),
     ('start.lead_prefix', 'start', 'Page intro (reply time is added automatically if set)',
-     'It takes two minutes. We read every message'),
+     'Tell us what you need built. We read every message'),
 
     # Hire on Fiverr
     ('hire_fiverr.title', 'hire_fiverr', 'Page heading', 'Hire us on Fiverr'),
@@ -103,19 +101,18 @@ WEBSITE_TEXTS = [
 ]
 
 
-def get_all_texts():
-    """Return {key: text} for all WebsiteText rows, cached briefly in memory/Django cache."""
-    cached = cache.get(CACHE_KEY)
-    if cached is not None:
-        return cached
+def _load_texts():
     from apps.content.models import WebsiteText
+    rows = WebsiteText.objects.values_list('key', 'text', 'default_text')
+    return {k: (t.strip() or d) for k, t, d in rows if (t.strip() or d)}
+
+
+def get_all_texts():
+    """Return {key: text} for all WebsiteText rows, cached across requests."""
     try:
-        rows = WebsiteText.objects.values_list('key', 'text', 'default_text')
-        mapping = {k: (t.strip() or d) for k, t, d in rows if (t.strip() or d)}
+        return cached_catalog('website_texts', _load_texts)
     except DatabaseError:
         return {}
-    cache.set(CACHE_KEY, mapping, CACHE_TIMEOUT)
-    return mapping
 
 
 def get_text(key, default=''):
@@ -125,7 +122,7 @@ def get_text(key, default=''):
 
 def clear_text_cache():
     """Clear the cached WebsiteText lookup map."""
-    cache.delete(CACHE_KEY)
+    bump_catalog_version()
 
 
 def seed_website_texts(model, overwrite=False):

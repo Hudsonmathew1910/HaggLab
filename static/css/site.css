@@ -292,7 +292,7 @@ p + p { margin-top: var(--s-4); }
 }
 
 /* ---------- 6. Footer ---------- */
-.site-footer { background: var(--ink-bg); color: var(--on-ink-muted); padding: var(--s-10) 0 var(--s-6); font-size: var(--fs-small); }
+.site-footer { background: var(--ink-bg); color: var(--on-ink-muted); padding: var(--s-10) 0 calc(var(--s-10) + var(--s-6)); font-size: var(--fs-small); }
 .footer-top { display: grid; gap: var(--s-8); grid-template-columns: 1fr; padding-bottom: var(--s-8); border-bottom: 1px solid var(--line-ink); }
 @media (min-width: 900px) { .footer-top { grid-template-columns: 1.4fr repeat(3, 1fr); } }
 .footer-brand .brand { color: var(--on-ink); }
@@ -961,6 +961,16 @@ a.card:hover { border-color: var(--ink); color: var(--ink); }
 .hero { padding-top: clamp(40px, 2rem + 3vw, 88px); }
 .hero .display { font-size: clamp(2.4rem, 1.5rem + 3vw, 3.85rem); max-width: 17ch; }
 .hero .lead { margin-top: var(--s-5); }
+.hero__price { margin-top: var(--s-4); font-size: 0.9375rem; color: var(--muted); }
+.hero__price strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) {
+  .hero { padding-top: var(--s-5); }
+  .hero__kicker { margin-bottom: var(--s-4); font-size: 0.8125rem; }
+  .hero .display { font-size: clamp(1.85rem, 1.35rem + 2.5vw, 2.4rem); }
+  .hero .lead { margin-top: var(--s-3); font-size: 1rem; }
+  .hero__cta { margin-top: var(--s-5); gap: var(--s-3); }
+  .hero__cta .btn-lg { min-height: 50px; }
+}
 
 /* =========================================================
    21. Try it pages

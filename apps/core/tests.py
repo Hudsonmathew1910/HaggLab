@@ -190,3 +190,68 @@ class ServiceRenameRedirectTest(TestCase):
         res = self.client.get('/solutions/saas-mvps-ai-web-apps/')
         self.assertEqual(res.status_code, 301)
         self.assertTrue(res['Location'].endswith('/solutions/full-stack-web-apps/'))
+
+
+class WebsiteReviewImprovementsTest(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_home_shows_client_work_before_heros_and_displays_starting_price(self):
+        from apps.content.models import FiverrGig, Solution
+        sol = Solution.objects.create(
+            title='Python automation', slug='python-programs-automation', headline='h', problem='p',
+            cost_today='c', step1_desc='1', step2_desc='2', step3_desc='3', order=1,
+        )
+        gig = FiverrGig.objects.create(
+            title='Python gig', url='https://www.fiverr.com/s/py',
+            packages=[{'tier': 'Basic', 'title': 'Script', 'price': 20, 'days': 3, 'revisions': 1, 'desc': 'd'}],
+            extras=[{'name': 'Extra fast delivery', 'desc': 'Basic package delivered in 2 days instead of 3', 'price': 15, 'days': 2}],
+        )
+        gig.services.add(sol)
+
+        home_html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('Packages from <strong>$20</strong>', home_html)
+        self.assertLess(home_html.index('Delivered for our clients'), home_html.index('Our product'))
+
+        sol_html = self.client.get(reverse('solution_detail', args=[sol.slug])).content.decode()
+        self.assertIn('<td>2 days</td>', sol_html)
+        self.assertNotIn('<td>+2 days</td>', sol_html)
+
+    def test_try_pages_hide_start_fallback_for_fiverr_and_keep_note_near_paste_box(self):
+        from apps.content.models import FiverrGig, Project, SiteSetting
+        SiteSetting.objects.create(key='fiverr_enabled', label='Fiverr switch', value='on')
+        documind = Project.objects.create(
+            title='DocuMind', slug='documind', headline='h', problem='p', cost_today='c',
+            step1_desc='a', step2_desc='b', step3_desc='c', try_ready=True,
+        )
+        gig = FiverrGig.objects.create(title='Docs gig', url='https://www.fiverr.com/s/docs')
+        gig.projects.add(documind)
+
+        self.client.get(reverse('home') + '?ref=fiverr')
+        try_html = self.client.get(reverse('try_project', args=['documind'])).content.decode()
+        self.assertIn('id="try-document"', try_html)
+        doc_block = try_html.split('<details class="try-doc">', 1)[1].split('</details>', 1)[0]
+        self.assertIn('confidential information', doc_block)
+        self.assertNotIn('Or send us the details directly', try_html)
+
+    @override_settings(CATALOG_CACHE_ENABLED=True)
+    def test_catalog_cache_cuts_queries_and_invalidates_on_save(self):
+        from django.core.cache import cache
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from apps.content.models import WebsiteText
+
+        cache.clear()
+        for url in (reverse('home'), reverse('projects_hub'), reverse('start_project')):
+            self.client.get(url)  # warm cache
+            with CaptureQueriesContext(connection) as ctx:
+                res = self.client.get(url)
+            self.assertEqual(res.status_code, 200)
+            selects = [q['sql'] for q in ctx if 'SELECT' in q['sql'].upper()]
+            self.assertEqual(selects, [], f'Unexpected SELECTs on warm {url}: {selects}')
+
+        wt = WebsiteText.objects.get(key='home.hero_lead')
+        wt.text = 'Updated hero lead via admin save.'
+        wt.save()
+        self.assertContains(self.client.get(reverse('home')), 'Updated hero lead via admin save.')

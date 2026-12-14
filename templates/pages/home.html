@@ -19,7 +19,7 @@
         "@id": "{{ SITE_URL }}/#organization",
         "name": "{{ STUDIO_NAME }}",
         "url": "{{ SITE_URL }}/",
-        "logo": "{{ SITE_URL }}/static/img/icons/icon-512.png",
+        "logo": "{{ SITE_URL }}{% static 'img/icons/icon-512.png' %}",
         "description": "A software and AI studio that builds AI chatbots, web apps, machine learning models and Python tools for small businesses and startups."
       }
     ]
@@ -47,6 +47,9 @@
         {% endif %}
         <a href="{% url 'projects_hub' %}" class="link-arrow">Try our tools {% include "components/icon.html" with name="arrow" %}</a>
       </div>
+      {% if starting_price %}
+        <p class="hero__price">Packages from <strong>${{ starting_price }}</strong>{% with r=starting_price|inr:SITE.inr_rate %}{% if r %} <span class="inr">{{ r }}</span>{% endif %}{% endwith %} &middot; Scope agreed before you pay</p>
+      {% endif %}
     </div>
 
     {% if hero_project %}
@@ -64,7 +67,10 @@
   </div>
 </section>
 
-<!-- 2. Proof: our current product, Heros, and the features inside it (facts only) -->
+<!-- 2. Client work: live apps delivered for our clients -->
+{% include "components/client_projects.html" with client_projects=client_projects panel=True show_all_link=True %}
+
+<!-- 3. Proof: our current product, Heros, and the features inside it (facts only) -->
 {% if products %}
 <section class="proof" aria-label="Our products, already built and deployed">
   <div class="wrap proof-line">
@@ -78,9 +84,6 @@
   </div>
 </section>
 {% endif %}
-
-<!-- 3. Client work: live apps delivered for our clients -->
-{% include "components/client_projects.html" with client_projects=client_projects panel=True show_all_link=True %}
 
 <!-- 4. Services: the problems we fix -->
 <section class="section" aria-labelledby="problems-title">
