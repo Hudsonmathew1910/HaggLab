@@ -13,21 +13,22 @@ from apps.content.models import Product, SiteSetting
 # Used only before the Product table has rows (e.g. a brand-new database before migrate)
 HEROS = {
     'name': 'Heros', 'slug': 'heros', 'kind': 'AI assistant platform',
-    'pitch': 'our AI assistant platform. Chat, coding help and data analysis in one place, live on the web.',
-    'description': 'Our current product: an AI assistant platform with chat, data analysis, a browser extension '
-                   'and a music assistant. Built with Django, PostgreSQL and Pinecone.',
-    'url': 'https://hero-s-ai.alwaysdata.net/',
+    'pitch': "HaggLab's AI assistant platform for chat, coding help, and dataset analytics — built on Django.",
+    'description': (
+        "HaggLab's own flagship product, built with Django and PostgreSQL. Features Baymax intent-aware routing "
+        'with a 3-tier model fallback (Gemini, OpenRouter, Groq), Fernet-encrypted keys, OAuth with persistent '
+        'and temporary chats, and Infinsight RAG dataset analytics.'
+    ),
+    'url': 'https://hero-s-ai.alwaysdata.net/landing/',
     'features': [
-        {'name': 'Baymax', 'kind': 'Multi-model AI chat',
-         'desc': 'Answers chat, coding, voice and file questions, and falls back across Gemini, OpenRouter and Groq.'},
-        {'name': 'Halo', 'kind': 'Task orchestrator',
-         'desc': 'Runs multi-step and parallel tasks and switches to another provider when one fails.'},
-        {'name': 'Infinsight', 'kind': 'AI data analyst',
-         'desc': 'Answers questions about uploaded CSV, Excel and PDF files, using RAG and live pandas analysis.'},
-        {'name': 'Zeno', 'kind': 'Browser extension',
-         'desc': 'A Chrome, Edge and Brave extension that brings the assistant to any web page.'},
-        {'name': 'Zuno', 'kind': 'Music assistant',
-         'desc': 'A music and media assistant, as a tab in Zeno and as its own app.'},
+        {'name': 'Baymax & Halo', 'kind': 'Chat',
+         'desc': 'Intent-aware AI chat and task routing with a 3-tier model fallback (Gemini, OpenRouter, Groq), Fernet-encrypted keys, and persistent or temporary chats.',
+         'url': 'https://hero-s-ai.alwaysdata.net/'},
+        {'name': 'Infinsight', 'kind': 'Data analytics',
+         'desc': 'RAG analytics and live pandas analysis over uploaded CSV, Excel, and PDF datasets.',
+         'url': 'https://hero-s-ai.alwaysdata.net/infinsight/'},
+        {'name': 'Zeno & Zuno', 'kind': 'Browser extension',
+         'desc': 'Chrome, Edge, and Brave assistant extension paired with the Zuno music and media assistant.'},
     ],
 }
 
@@ -49,11 +50,22 @@ def all_products():
             return []  # products exist but are all unpublished
         else:
             products = [as_dict(**HEROS)]
-        # The old link_heros_ai setting still wins for Heros when it is set (it was the link before Products existed)
-        legacy = SiteSetting.objects.filter(key='link_heros_ai').values_list('value', flat=True).first()
+        # The old link_heros_ai and link_zeno settings still apply when set in Admin (without personal usernames)
+        settings_map = dict(
+            SiteSetting.objects.filter(key__in=('link_heros_ai', 'link_zeno')).values_list('key', 'value')
+        )
+        legacy = (settings_map.get('link_heros_ai') or '').strip()
+        zeno_link = (settings_map.get('link_zeno') or '').strip()
+        if 'hudsonmathew' in zeno_link.lower():
+            zeno_link = ''
         for p in products:
-            if p['slug'] == 'heros' and (legacy or '').strip():
-                p['link'] = legacy.strip()
+            if p['slug'] == 'heros':
+                if legacy:
+                    p['link'] = legacy
+                if zeno_link:
+                    for feat in p['features']:
+                        if 'zeno' in feat['name'].lower() and not feat['link']:
+                            feat['link'] = zeno_link
         return products
     return cached_catalog('all_products', _build)
 
