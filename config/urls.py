@@ -9,6 +9,7 @@ urlpatterns = [
     path('', include('apps.leads.urls')),
     path('', include('apps.tryit.urls')),
     path('', include('apps.assistant.urls')),
+    path('', include('apps.instagram.urls')),
     path('', include('apps.core.urls')),
 ]
 

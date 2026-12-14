@@ -177,8 +177,9 @@ def link_label(url, label):
     return label[:40]
 
 
-def answer(message, history, page='', is_fiverr=False):
-    """Return {'text', 'links'} for one visitor message. history = [{'role', 'content'}, ...] (oldest first)."""
+def answer(message, history, page='', is_fiverr=False, extra_rules='', clean=None):
+    """Return {'text', 'links'} for one visitor message. history = [{'role', 'content'}, ...] (oldest first).
+    Other channels (apps/instagram) can add rules, and a clean(text) filter for everything the AI reads."""
     message = (message or '').strip()
     if not message:
         raise AssistantError('Please type a question.')
@@ -205,6 +206,10 @@ def answer(message, history, page='', is_fiverr=False):
         knowledge=knowledge_text(passages, is_fiverr=is_fiverr) or '(nothing found for this question)',
         directory=_scrub_fiverr_urls(raw_directory) if is_fiverr else raw_directory,
     )
+    if extra_rules:
+        system = f'{system}\n{extra_rules}'
+    if clean:
+        system, message = clean(system), clean(message)
     messages = [{'role': 'system', 'content': system}]
     messages += [{'role': h['role'], 'content': h['content']} for h in history[-HISTORY_TURNS * 2:]
                  if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str)]

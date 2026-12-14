@@ -100,6 +100,20 @@ AI_DAILY_CAP = env.int('AI_DAILY_CAP', default=300)
 # Try it pages: tries per visitor (IP) per hour
 TRY_RATE = '10/h'
 ASSISTANT_RATE = '30/h'  # Haggi chat messages per visitor IP
+
+# Haggi in Instagram DMs (apps/instagram, docs/INSTAGRAM_HAGGI.md). Two switches, both off by default:
+# the instagram_haggi_enabled site setting (admin), and INSTAGRAM_SEND_LIVE, without which replies are never sent.
+INSTAGRAM_SEND_LIVE = env.bool('INSTAGRAM_SEND_LIVE', default=False)
+INSTAGRAM_APP_SECRET = env('INSTAGRAM_APP_SECRET', default='')
+INSTAGRAM_VERIFY_TOKEN = env('INSTAGRAM_VERIFY_TOKEN', default='')
+INSTAGRAM_ACCESS_TOKEN = env('INSTAGRAM_ACCESS_TOKEN', default='')
+INSTAGRAM_ACCOUNT_ID = env('INSTAGRAM_ACCOUNT_ID', default='')
+INSTAGRAM_API_VERSION = env('INSTAGRAM_API_VERSION', default='v25.0')
+INSTAGRAM_AI_DAILY_CAP = env.int('INSTAGRAM_AI_DAILY_CAP', default=80)  # part of AI_DAILY_CAP; the website keeps the rest
+INSTAGRAM_HOURLY_LIMIT = 30  # messages per Instagram user per hour
+INSTAGRAM_CHAT_DAYS = 30     # chats are deleted after this many quiet days (their text is cleared after 24 hours)
+INSTAGRAM_LEAD_DAYS = 180    # leads are deleted after this many days
+
 # Admin login: two-factor code required for accounts with an authenticator device (apps/security/admin_site.py);
 # set ADMIN_REQUIRE_OTP=True to require it for every staff account.
 ADMIN_REQUIRE_OTP = env.bool('ADMIN_REQUIRE_OTP', default=False)
@@ -133,6 +147,7 @@ INSTALLED_APPS = [
     'apps.analytics',
     'apps.tryit',
     'apps.assistant',
+    'apps.instagram',
 ]
 
 MIDDLEWARE = [
@@ -252,6 +267,7 @@ PUBLIC_ROUTES = [
     'try_api',
     'sitemap',
     'robots',
+    'instagram_webhook',  # Meta only: checked by its signature
 ]
 
 # Jazzmin Admin Dashboard Theme Settings
