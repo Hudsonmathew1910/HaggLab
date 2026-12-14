@@ -1382,3 +1382,12 @@ a.card:hover { border-color: var(--ink); color: var(--ink); }
 .c-card__foot { margin-top: auto; padding-top: var(--s-5); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .c-card .tag-list { margin-bottom: var(--s-5); }
 @media (prefers-reduced-motion: reduce) { .c-card { transition: none; } .c-card:hover { transform: none; } }
+
+/* Service page video: the wide file from 720px up, the vertical file on phones */
+.svc-video__player { display: block; width: 100%; height: auto; border-radius: var(--r-lg); }
+.svc-video__player--tall { display: none; max-width: 400px; margin-inline: auto; }
+.svc-video__note { margin-top: var(--s-3); font-size: var(--fs-small); color: var(--muted); }
+@media (max-width: 719px) {
+  .svc-video__player--wide { display: none; }
+  .svc-video__player--tall { display: block; }
+}

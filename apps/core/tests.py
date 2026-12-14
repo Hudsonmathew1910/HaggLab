@@ -58,6 +58,22 @@ class PagesViewTest(TestCase):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200, f"URL {url} failed with {response.status_code}")
 
+    def test_service_page_shows_its_video_in_both_sizes(self):
+        from django.contrib.staticfiles import finders
+        from apps.content.services import SERVICES
+        url = reverse('solution_detail', kwargs={'slug': self.solution.slug})
+        self.assertNotContains(self.client.get(url), '<video')  # a service with no video shows no section
+        for slug, meta in SERVICES.items():
+            self.solution.slug = slug
+            self.solution.save()
+            response = self.client.get(reverse('solution_detail', kwargs={'slug': slug}))
+            self.assertContains(response, meta['video_text'])
+            for size in ('wide', 'tall'):
+                for ext in ('mp4', 'jpg'):
+                    path = f"video/services/{meta['video']}-{size}.{ext}"
+                    self.assertContains(response, path)
+                    self.assertIsNotNone(finders.find(path), path)
+
     def test_fiverr_page_follows_the_switch(self):
         from apps.content.models import SiteSetting
         self.assertEqual(self.client.get(reverse('hire_fiverr')).status_code, 302)  # off by default

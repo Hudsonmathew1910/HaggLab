@@ -182,6 +182,50 @@
       previews.forEach((ui) => uiObserver.observe(ui));
     }
 
+    /* ---------- 6b. Service video: plays on hover with a mouse, or once when seen on touch screens ---------- */
+    const saveData = navigator.connection && navigator.connection.saveData;
+    const videos = document.querySelectorAll('video[data-play-once]');
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const start = (video) => { video.muted = true; video.play().catch(() => {}); };
+    if (reduceMotion || saveData) {
+      // No automatic playback: the visitor uses the play button
+    } else if (canHover) {
+      videos.forEach((video) => {
+        let byHover = false;
+        video.addEventListener('mouseenter', () => {
+          if (!video.paused) return;
+          byHover = true;
+          start(video); // a finished video starts again from the beginning
+        });
+        // Once the visitor clicks or uses a key, they are in control and leaving does not pause it
+        ['click', 'keydown'].forEach((type) => video.addEventListener(type, () => { byHover = false; }));
+        video.addEventListener('mouseleave', () => {
+          if (byHover) video.pause();
+          byHover = false;
+        });
+      });
+    } else if ('IntersectionObserver' in window) {
+      const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(({ target: video, isIntersecting }) => {
+          if (isIntersecting) {
+            // Never restart a video that finished or that the visitor paused
+            if (!video.ended && !video.dataset.stopped) start(video);
+          } else if (!video.paused) {
+            video.dataset.auto = '1';
+            video.pause();
+          }
+        });
+      }, { threshold: 0.5 });
+      videos.forEach((video) => {
+        video.addEventListener('pause', () => {
+          if (video.dataset.auto) delete video.dataset.auto;
+          else video.dataset.stopped = '1';
+        });
+        video.addEventListener('play', () => { delete video.dataset.stopped; });
+        videoObserver.observe(video);
+      });
+    }
+
     /* ---------- 7. Copy-to-clipboard (Fiverr brief checklist) ---------- */
     document.querySelectorAll('.btn-copy-trigger').forEach((button) => {
       const label = button.querySelector('[data-copy-label]');
