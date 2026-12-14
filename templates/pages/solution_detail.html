@@ -36,6 +36,9 @@
   </div>
 </header>
 
+<!-- 1b. Service video: wide on larger screens, vertical on phones -->
+{% with m=solution|service %}{% if m.video %}{% include "components/service_video.html" %}{% endif %}{% endwith %}
+
 <!-- 2. The problem and how it is done today -->
 <section class="section" aria-labelledby="today-title">
   <div class="wrap">
