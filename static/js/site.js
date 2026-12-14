@@ -187,9 +187,8 @@
     const videos = document.querySelectorAll('video[data-play-once]');
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const start = (video) => { video.muted = true; video.play().catch(() => {}); };
-    if (reduceMotion || saveData) {
-      // No automatic playback: the visitor uses the play button
-    } else if (canHover) {
+    if (canHover) {
+      // Hovering is the visitor's own action, so it also works with reduced motion or data saver on
       videos.forEach((video) => {
         let byHover = false;
         video.addEventListener('mouseenter', () => {
@@ -204,7 +203,7 @@
           byHover = false;
         });
       });
-    } else if ('IntersectionObserver' in window) {
+    } else if (!reduceMotion && !saveData && 'IntersectionObserver' in window) {
       const videoObserver = new IntersectionObserver((entries) => {
         entries.forEach(({ target: video, isIntersecting }) => {
           if (isIntersecting) {

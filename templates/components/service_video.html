@@ -10,7 +10,6 @@
     <video class="svc-video__player svc-video__player--wide" width="1920" height="1080" poster="{% static wide|add:'.jpg' %}" preload="none" muted playsinline controls data-play-once aria-label="{{ m.name }} video" aria-describedby="video-text"><source src="{% static wide|add:'.mp4' %}" type="video/mp4"></video>
     <video class="svc-video__player svc-video__player--tall" width="720" height="1280" poster="{% static tall|add:'.jpg' %}" preload="none" muted playsinline controls data-play-once aria-label="{{ m.name }} video" aria-describedby="video-text"><source src="{% static tall|add:'.mp4' %}" type="video/mp4"></video>
     {% endwith %}
-    <p class="svc-video__note">17 seconds, no sound. The screens use sample data.</p>
   </div>
 </section>
 {% endwith %}
