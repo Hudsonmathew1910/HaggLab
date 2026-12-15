@@ -433,3 +433,90 @@ class SendApiTest(TestCase):
                 client.send_text(USER, 'Hi')
             self.assertNotIn(FAKE_TOKEN, str(caught.exception))
             self.assertNotIn(USER, str(caught.exception))
+
+
+@override_settings(INSTAGRAM_API_VERSION='v27.0')
+class UnifiedLoginDeliveryTest(Base):
+    """The `messages` payload from Meta's docs (object "instagram", entry.id = our Instagram account ID), from the webhook
+    to the dry-run reply. Each delivery must leave one log line that explains the result and holds nothing private."""
+    TEXT = 'private words here'
+
+    def deliver(self, *items, entry_id=ACCOUNT, kind='instagram', signature=None):
+        body = json.dumps({'object': kind, 'entry': [{'id': entry_id, 'time': 1569262486134, 'messaging': list(items)}]}).encode()
+        good = 'sha256=' + hmac.new(FAKE_SECRET.encode(), body, hashlib.sha256).hexdigest()
+        with self.assertLogs('apps.instagram', 'INFO') as logs:
+            res = self.client.post(URL, body, content_type='application/json',
+                                   headers={'X-Hub-Signature-256': good if signature is None else signature})
+        line = ' '.join(logs.output)
+        for private in (self.TEXT, USER, ACCOUNT, 'mid-', FAKE_SECRET, FAKE_TOKEN, FAKE_VERIFY):
+            self.assertNotIn(private, line)
+        return res.status_code, line
+
+    def setting(self, value):
+        SiteSetting.objects.filter(key='instagram_haggi_enabled').update(value=value)
+
+    def process(self):
+        out = StringIO()
+        call_command('instagram_process', stdout=out)
+        return out.getvalue()
+
+    def test_a_good_delivery_is_stored(self):
+        status, line = self.deliver(self.item(self.TEXT))
+        self.assertEqual(status, 200)
+        self.assertIn("signature=ok object=instagram entries=1 account_match=yes setting=on results={'stored': 1} ignored=none", line)
+        self.assertEqual(InboundMessage.objects.get().status, 'pending')
+
+    def test_refused_signatures_say_why(self):
+        self.assertIn('signature=wrong', self.deliver(self.item(self.TEXT), signature='sha256=' + '0' * 64)[1])
+        self.assertIn('signature=missing', self.deliver(self.item(self.TEXT), signature='')[1])
+        with override_settings(INSTAGRAM_APP_SECRET=''):
+            status, line = self.deliver(self.item(self.TEXT))
+        self.assertEqual(status, 403)
+        self.assertIn('signature=no_secret_set', line)
+        self.assertFalse(InboundMessage.objects.exists())
+
+    def test_dropped_deliveries_say_why(self):
+        self.assertIn("account_match=no setting=on results=none ignored={'other_account': 1}",
+                      self.deliver(self.item(self.TEXT), entry_id='17841000000000555')[1])
+        self.assertIn("account_match=not_checked setting=on results=none ignored={'other_object': 1}", self.deliver(self.item(self.TEXT), kind='page')[1])
+        self.assertIn("ignored={'self_test': 1}", self.deliver(self.item(self.TEXT, is_self=True))[1])
+        self.assertIn("{'too_old': 1}", self.deliver(self.item(self.TEXT, when=timezone.now() - timedelta(hours=25)))[1])
+        self.setting('off')
+        self.assertIn("setting=off results={'switched_off': 1}", self.deliver(self.item(self.TEXT))[1])
+        SiteSetting.objects.filter(key='instagram_haggi_enabled').delete()
+        self.assertIn('setting=missing', self.deliver(self.item(self.TEXT))[1])
+        self.assertFalse(InboundMessage.objects.exists())
+
+    def test_duplicate(self):
+        self.deliver(self.item(self.TEXT, mid='mid-same'))
+        self.assertIn("{'duplicate': 1}", self.deliver(self.item(self.TEXT, mid='mid-same'))[1])
+        self.assertEqual(InboundMessage.objects.count(), 1)
+
+    def test_zero_handled_after_the_website_answered_is_not_a_failure(self):
+        self.assertIn('setting: on; received in the last 24 hours: none', self.process())
+        self.deliver(self.item(self.TEXT))
+        service.process_pending()  # what the website's own worker does seconds after a delivery
+        out = self.process()
+        self.assertIn('0 waiting message(s) handled', out)
+        self.assertIn('1 done (dry run)', out)
+        self.assertNotIn(self.TEXT, out)
+
+    def test_dry_run_calls_nobody(self):
+        self.send.side_effect = self.real_send
+        self.deliver(self.item(self.TEXT))
+        with mock.patch.object(httpx, 'post') as post:
+            self.assertIn('1 waiting message(s) handled', self.process())
+        post.assert_not_called()
+
+    real_send = staticmethod(client.send_text)
+
+    def test_the_admin_switch_exists_and_starts_off(self):
+        from importlib import import_module
+
+        from django.apps import apps
+        add = import_module('apps.content.migrations.0030_instagram_switch').add_setting
+        add(apps, None)
+        self.assertEqual(SiteSetting.objects.get(key='instagram_haggi_enabled').value, 'on')  # a chosen value is kept
+        SiteSetting.objects.filter(key='instagram_haggi_enabled').delete()
+        add(apps, None)
+        self.assertEqual(SiteSetting.objects.get(key='instagram_haggi_enabled').value, 'off')

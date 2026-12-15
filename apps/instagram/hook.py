@@ -1,6 +1,7 @@
 """Check that a webhook really came from Meta, and turn it into simple events."""
 import hashlib
 import hmac
+from collections import Counter
 from datetime import datetime, timezone as tz
 
 from django.utils import timezone
@@ -31,14 +32,18 @@ def _list(value):
     return value if isinstance(value, list) else []
 
 
-def parse(payload, account_id=''):
-    """[{'type': 'message' | 'echo' | 'deleted', 'user', 'mid', 'text', 'sent_at'}, ...]. Anything else is ignored."""
+def parse(payload, account_id='', ignored=None):
+    """[{'type': 'message' | 'echo' | 'deleted', 'user', 'mid', 'text', 'sent_at'}, ...]. Anything else is ignored;
+    pass a Counter as `ignored` to learn why."""
     events = []
+    ignored = Counter() if ignored is None else ignored
     payload = _dict(payload)
     if payload.get('object') != 'instagram':
+        ignored['other_object'] += 1
         return events
     for entry in map(_dict, _list(payload.get('entry'))):
         if account_id and str(entry.get('id')) != account_id:
+            ignored['other_account'] += 1
             continue
         items = [_dict(i) for i in _list(entry.get('messaging'))]
         items += [_dict(c.get('value')) for c in map(_dict, _list(entry.get('changes'))) if c.get('field') == 'messages']
@@ -46,11 +51,16 @@ def parse(payload, account_id=''):
             message = _dict(item.get('message'))
             postback = _dict(item.get('postback'))  # a tapped conversation starter
             mid = message.get('mid') or postback.get('mid')
-            if not mid or not isinstance(mid, str) or message.get('is_self'):
+            if message.get('is_self'):
+                ignored['self_test'] += 1
+                continue
+            if not mid or not isinstance(mid, str):  # seen, reaction, handoff notice...
+                ignored['not_a_message'] += 1
                 continue
             echo = bool(message.get('is_echo'))  # sent from our own account: the visitor is the recipient
             user = str(_dict(item.get('recipient' if echo else 'sender')).get('id') or '')
             if not user or len(user) > 64:
+                ignored['no_sender'] += 1
                 continue
             text = message.get('text') or postback.get('title') or ''
             events.append({

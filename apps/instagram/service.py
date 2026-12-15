@@ -90,13 +90,21 @@ SKIP = re.compile(r'^\W*skip\W*$', re.I)
 UNSURE = re.compile(r"\b(?:don['’]?t|do not|not) (?:know|sure|have (?:that|this|any) info)", re.I)
 
 
-def enabled():
-    """Both switches must allow it. Instagram is off until instagram_haggi_enabled is "on" in Site settings."""
+def switch_state():
+    """'on', or why not: 'missing' (no instagram_haggi_enabled row), 'off', or 'assistant_off' (all of Haggi is off)."""
     from apps.content.models import SiteSetting
     values = dict(SiteSetting.objects.filter(key__in=['assistant_enabled', 'instagram_haggi_enabled'])
                   .values_list('key', 'value'))
-    haggi = (values.get('assistant_enabled') or 'on').strip().lower() not in ('off', 'no', 'false', '0')
-    return haggi and values.get('instagram_haggi_enabled', '').strip().lower() in ('on', 'yes', 'true', '1')
+    if (values.get('assistant_enabled') or 'on').strip().lower() in ('off', 'no', 'false', '0'):
+        return 'assistant_off'
+    if 'instagram_haggi_enabled' not in values:
+        return 'missing'
+    return 'on' if values['instagram_haggi_enabled'].strip().lower() in ('on', 'yes', 'true', '1') else 'off'
+
+
+def enabled():
+    """Both switches must allow it. Instagram is off until instagram_haggi_enabled is "on" in Site settings."""
+    return switch_state() == 'on'
 
 
 def text_hash(text):
@@ -105,21 +113,21 @@ def text_hash(text):
 
 # ---------------------------------------------------------------- receiving
 def receive(event):
-    """Store one webhook event. True when there is a new message to answer."""
+    """Store one webhook event. Returns what happened; 'stored' means there is a new message to answer."""
     key, mid_hash = private_hash(event['user']), private_hash(event['mid'])
     if event['type'] == 'deleted':
         (InboundMessage.objects.filter(mid_hash=mid_hash, status='pending')
          .update(text='', status='skipped', note='deleted by the visitor'))
-        return False
+        return 'deleted'
     if event['type'] == 'echo':
         # Something was sent from our account. If it was not one of Haggi's replies, a person is answering.
         conv = Conversation.objects.filter(key=key).first()
         if conv and not conv.handed_off and text_hash(event['text']) not in conv.sent:
             Conversation.objects.filter(pk=conv.pk).update(handed_off=True, handoff_reason='a person replied', lead_step='')
-        return False
+        return 'echo'
 
     if timezone.now() - event['sent_at'] >= WINDOW:
-        return False  # too old to answer
+        return 'too_old'
     conv, _new = Conversation.objects.get_or_create(
         key=key, defaults={'igsid': event['user'], 'last_user_at': event['sent_at']})
     try:
@@ -127,9 +135,9 @@ def receive(event):
             InboundMessage.objects.create(mid_hash=mid_hash, conversation=conv, sent_at=event['sent_at'],
                                           text=event['text'][:assistant.MAX_MESSAGE + 1])
     except IntegrityError:
-        return False  # Meta sent the same message again
+        return 'duplicate'  # Meta sent the same message again
     Conversation.objects.filter(pk=conv.pk, last_user_at__lt=event['sent_at']).update(last_user_at=event['sent_at'])
-    return True
+    return 'stored'
 
 
 # ---------------------------------------------------------------- the queue
