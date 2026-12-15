@@ -84,12 +84,14 @@ Meta changes its screens often, so follow the current wording on developers.face
 8. Subscribe to `messages` and `messaging_postbacks`. Meta's field table says echoes, which tell Haggi that a person
    has replied, come inside `messages` on this route; confirm it in the dry-run test.
 9. Add the privacy policy address: `https://hagglab.alwaysdata.net/privacy/`.
-10. **Publish the app.** Meta: "Your app must be published, regardless of app review status, to receive webhooks."
-    Without App Review, Meta limits webhooks to people with a role on the app, so the public may need Advanced Access.
+10. **Publish the app before relying on it for the public.** Meta: "Your app must be published, regardless of app review
+    status, to receive webhooks." In practice a tester's DMs did arrive while it was unpublished (2026-12-15). Without App
+    Review, Meta limits webhooks to people with a role on the app, so the public may need Advanced Access.
 11. Check when the access token expires and set a reminder to renew it. This MVP does not renew it.
 
-**To fix before `INSTAGRAM_SEND_LIVE=True`:** `client.py` still sends to `graph.instagram.com`, which Meta says does not work
-with Unified login. Receiving and dry runs are not affected.
+Replies go to `POST https://graph.facebook.com/<version>/<INSTAGRAM_ACCOUNT_ID>/messages`. Meta documents this address for
+private replies on every login setup; its ordinary-message page only shows the Facebook Page form (`/me/messages`). The
+controlled live test is what confirms it, and the reply buttons, for Unified login.
 
 ## No answer to a DM?
 
@@ -103,6 +105,7 @@ The site's log (`~/admin/logs/sites/`) has one line per delivery, without IDs or
 | `account_match=no` | `INSTAGRAM_ACCOUNT_ID` differs from Meta's `entry.id`. Meta's sample **Test** may also show this |
 | `setting=missing`, `off` or `assistant_off` | a Site setting is off |
 | `results={'stored': 1}` | received; the reply is made within seconds |
+| `reply failed ... HTTP 400 code 190` | Meta refused the reply; the numbers are Meta's error code and subcode. Not retried |
 
 `instagram_process` normally says **0 handled**, because the website answers new messages itself. Its second line shows
 what arrived in the last 24 hours, for example `1 done (dry run)`.
@@ -114,7 +117,9 @@ what arrived in the last 24 hours, for example `1 done (dry run)`.
 - [ ] Two AlwaysData scheduled tasks: `instagram_process` every 5 minutes, `instagram_cleanup` daily
 - [ ] `INSTAGRAM_*` values added on the server, with `INSTAGRAM_SEND_LIVE=False`
 - [ ] Webhook verified; a test DM shows as "dry run"
-- [ ] `INSTAGRAM_SEND_LIVE=True`, then tested from a personal Instagram account, including "Talk to a human", a manual
+- [ ] Dry-run chats deleted in **Admin > Conversations**. Otherwise Haggi believes those people already saw its "I'm an AI
+      assistant" message, and leaves it out of the first real reply
+- [ ] `INSTAGRAM_SEND_LIVE=True` in the site **and** the `instagram_process` task, site restarted, then tested from a personal Instagram account, including "Talk to a human", a manual
       reply from the app, and a Fiverr message
 - [ ] Go-live approved
 
