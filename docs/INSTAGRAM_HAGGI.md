@@ -74,17 +74,38 @@ Meta changes its screens often, so follow the current wording on developers.face
 
 1. Make sure @hagglab.tech is a **professional** account (Business or Creator).
 2. In the Instagram app, allow access to messages for connected tools (Settings > Messages).
-3. Create an app at developers.facebook.com and add **Instagram > API setup with Instagram login**.
-4. Add @hagglab.tech to the app. Permissions: `instagram_business_basic`, `instagram_business_manage_messages`.
-5. Put the app secret, access token and account ID in the server's `.env`. Never paste them into a chat or an email.
-6. Choose a long random verify token and put it in `.env` too.
+3. The app uses **API setup with Unified login** (checked in Meta's docs on 2026-12-15). Permissions: `instagram_basic`
+   and `instagram_manage_messages`. API host: `graph.facebook.com`.
+4. Add @hagglab.tech to the app and generate its token.
+5. Put the **Meta app secret** (App settings > Basic; not an "Instagram app secret"), access token and Instagram
+   professional account ID in the server's environment. Never paste them into a chat or an email.
+6. Choose a long random verify token and add it too.
 7. Set the webhook address to `https://hagglab.alwaysdata.net/api/instagram/webhook/` with that verify token.
-8. Subscribe to `messages` and `messaging_postbacks`, and to `message_echoes` if it is listed. Echoes are how Haggi
-   knows a person has replied.
+8. Subscribe to `messages` and `messaging_postbacks`. Meta's field table says echoes, which tell Haggi that a person
+   has replied, come inside `messages` on this route; confirm it in the dry-run test.
 9. Add the privacy policy address: `https://hagglab.alwaysdata.net/privacy/`.
-10. Meta's docs say Standard Access covers accounts you own or manage. Check whether your app must still be Live, or pass
-    App Review, before people without a role in the app can message Haggi.
+10. **Publish the app.** Meta: "Your app must be published, regardless of app review status, to receive webhooks."
+    Without App Review, Meta limits webhooks to people with a role on the app, so the public may need Advanced Access.
 11. Check when the access token expires and set a reminder to renew it. This MVP does not renew it.
+
+**To fix before `INSTAGRAM_SEND_LIVE=True`:** `client.py` still sends to `graph.instagram.com`, which Meta says does not work
+with Unified login. Receiving and dry runs are not affected.
+
+## No answer to a DM?
+
+The site's log (`~/admin/logs/sites/`) has one line per delivery, without IDs or message text:
+
+| Log line | Meaning |
+|---|---|
+| nothing at all | Meta did not call us: app not published, account not subscribed, or message access off |
+| `signature=wrong` | `INSTAGRAM_APP_SECRET` is not this app's secret |
+| `signature=missing` or `no_secret_set` | not a Meta request, or the site has no secret (restart after adding it) |
+| `account_match=no` | `INSTAGRAM_ACCOUNT_ID` differs from Meta's `entry.id`. Meta's sample **Test** may also show this |
+| `setting=missing`, `off` or `assistant_off` | a Site setting is off |
+| `results={'stored': 1}` | received; the reply is made within seconds |
+
+`instagram_process` normally says **0 handled**, because the website answers new messages itself. Its second line shows
+what arrived in the last 24 hours, for example `1 done (dry run)`.
 
 ## Before go-live
 

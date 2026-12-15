@@ -33,6 +33,14 @@ DATABASES = {
     }
 }
 
+# Instagram webhook results (counts and fixed words, never text or IDs) go to the site's log
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'stderr': {'class': 'logging.StreamHandler'}},
+    'loggers': {'apps.instagram': {'handlers': ['stderr'], 'level': 'INFO', 'propagate': False}},
+}
+
 # Production Security
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
