@@ -421,7 +421,7 @@ class SendApiTest(TestCase):
     def test_request_shape(self):
         with mock.patch.object(httpx, 'post', return_value=httpx.Response(200)) as post:
             client.send_text(USER, 'Hi', ('Talk to a human',))
-        self.assertEqual(post.call_args.args[0], f'https://graph.instagram.com/v25.0/{ACCOUNT}/messages')
+        self.assertEqual(post.call_args.args[0], f'https://graph.facebook.com/v25.0/{ACCOUNT}/messages')
         body = post.call_args.kwargs['json']
         self.assertEqual(set(body), {'recipient', 'message'})  # no message tag, so never outside the window
         self.assertEqual(body['message']['quick_replies'][0]['title'], 'Talk to a human')
@@ -520,3 +520,74 @@ class UnifiedLoginDeliveryTest(Base):
         SiteSetting.objects.filter(key='instagram_haggi_enabled').delete()
         add(apps, None)
         self.assertEqual(SiteSetting.objects.get(key='instagram_haggi_enabled').value, 'off')
+
+
+@override_settings(INSTAGRAM_SEND_LIVE=True, INSTAGRAM_API_VERSION='v27.0')
+class LiveSendTest(Base):
+    """From a webhook delivery to the request Meta would get. Only httpx is mocked, so nothing leaves this computer."""
+    real_send = staticmethod(client.send_text)
+
+    def setUp(self):
+        super().setUp()
+        self.send.side_effect = self.real_send
+        for name, reply in (('post', httpx.Response(200)), ('get', httpx.Response(200, json={'username': 'visitor'},
+                                                                                        request=httpx.Request('GET', 'https://x')))):
+            patch = mock.patch.object(httpx, name, return_value=reply)
+            setattr(self, 'meta' if name == 'post' else 'get', patch.start())
+            self.addCleanup(patch.stop)
+
+    def receive(self, text='What do you do?', **message):
+        self.post(self.item(text, **message))
+        return service.process_pending()
+
+    def test_one_reply_to_the_person_who_wrote(self):
+        self.receive()
+        self.meta.assert_called_once()
+        self.assertEqual(self.meta.call_args.args[0], f'https://graph.facebook.com/v27.0/{ACCOUNT}/messages')
+        self.assertEqual(self.meta.call_args.kwargs['headers'], {'Authorization': f'Bearer {FAKE_TOKEN}'})
+        body = self.meta.call_args.kwargs['json']
+        self.assertEqual(set(body), {'recipient', 'message'})
+        self.assertEqual(body['recipient'], {'id': USER})  # the ID from the webhook
+        self.assertEqual(body['message']['quick_replies'],
+                         [{'content_type': 'text', 'title': service.HUMAN, 'payload': service.HUMAN}])
+        self.assertEqual(service.process_pending(), 0)
+        self.meta.assert_called_once()
+
+    def test_tapping_talk_to_a_human_hands_over(self):
+        self.receive(service.HUMAN, quick_reply={'payload': service.HUMAN})  # the shape in Meta's quick reply docs
+        self.assertIn(service.HANDOFF, self.meta.call_args.kwargs['json']['message']['text'])
+        self.assertTrue(self.conv.handed_off)
+        self.assertEqual(self.get.call_args.args[0], f'https://graph.facebook.com/v27.0/{USER}')
+        self.assertEqual(Lead.objects.get().username, 'visitor')
+
+    def test_a_refusal_is_logged_safely_and_not_retried(self):
+        self.meta.return_value = httpx.Response(400, json={'error': {
+            'message': f'{USER} {FAKE_TOKEN} private', 'type': 'OAuthException', 'code': 190, 'error_subcode': 463}})
+        with self.assertLogs('apps.instagram', 'ERROR') as logs:
+            self.receive()
+        line = ' '.join(logs.output)
+        self.assertIn('HTTP 400 code 190/463', line)
+        for private in (USER, ACCOUNT, FAKE_TOKEN, 'private', 'What do you do?'):
+            self.assertNotIn(private, line)
+        msg = InboundMessage.objects.get()
+        self.assertEqual((msg.status, msg.note, msg.text), ('failed', 'send: HTTP 400 code 190/463', ''))
+        self.assertEqual(service.process_pending(), 0)
+        self.meta.assert_called_once()
+
+    def test_odd_error_bodies_still_give_the_status(self):
+        for res in (httpx.Response(502, text='<html>'), httpx.Response(400, json=[]), httpx.Response(400, json={'error': 'x'})):
+            self.meta.return_value = res
+            with self.assertRaisesMessage(client.SendError, f'HTTP {res.status_code}'):
+                self.real_send(USER, 'Hi')
+
+    @override_settings(INSTAGRAM_ACCOUNT_ID='')
+    def test_no_account_id_sends_nothing(self):
+        with self.assertRaises(client.SendError):
+            self.real_send(USER, 'Hi')
+        self.meta.assert_not_called()
+
+    @override_settings(INSTAGRAM_SEND_LIVE=False)
+    def test_dry_run_sends_nothing(self):
+        self.receive()
+        self.meta.assert_not_called()
+        self.assertEqual(InboundMessage.objects.get().note, 'dry run')
